@@ -100,6 +100,7 @@ const (
 	ColumnNarrow ColumnWidth = iota
 	ColumnMedium
 	ColumnWide
+	ColumnThumbnail // a thumbnail tile (a photo, a file): several fit in a row
 )
 
 // Side names which edge a Sidebar's rail or a Drawer's panel is anchored to.

@@ -33,7 +33,7 @@ func displayFor(f flowType) string {
 	switch f {
 	case flowStack, flowRow, flowScrollRow, flowMediaBox, flowCover, flowTwoCardStrip:
 		return "flex"
-	case flowGrid, flowFillCentered:
+	case flowGrid, flowFillCentered, flowTiles:
 		return "grid"
 	case flowSplit, flowSidebar:
 		// Both emit display:flex in @layer primitives. Saying "grid" here would

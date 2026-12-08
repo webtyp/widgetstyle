@@ -33,7 +33,7 @@ of these.
 | `Motion` | `MotionNone, MotionFast, MotionBase, MotionSlow` | `none`, `--duration-*` + `--ease-in-out` |
 | `Turn` | `TurnNone, TurnQuarter, TurnHalf, TurnThreeQuarter` | `0deg`, `90deg`, `180deg`, `270deg` — quarter-turn steps only; a free degree value is a generic hole with no intent |
 | `Cadence` | `CadenceFast, CadenceSlow` | `150ms`, `400ms` — how long each frame of a `Frame()` flipbook stays on screen |
-| `ColumnWidth` | `ColumnNarrow, ColumnMedium, ColumnWide` | `--column-narrow/medium/wide` |
+| `ColumnWidth` | `ColumnNarrow, ColumnMedium, ColumnWide, ColumnThumbnail` | `--column-narrow/medium/wide/thumbnail` |
 | shared boxes | `ControlBox()`, `ChipBox()` | `--control-height`, `--chip-width`, `--chip-height` |
 | `Size` | `Content, Readable, Compact, Third, Half, TwoThirds, Most, Full` | `max-content`, `--max-w-readable`, `min(100%, 24rem)`, `33.33%`, `50%`, `66.66%`, `90%`, `100%` |
 | `SplitRatio` | `SplitHalf, SplitTwoThirds, SplitThreeQuarters` | `1`, `2`, `3` — unitless, they feed `flex-grow` against a trailing `1` |
@@ -157,6 +157,7 @@ exactly one path: `As(Y) + Interactive(X)`.
 | `Row(gap)` | `display:flex; flex-wrap:wrap; gap:var(--gap); align-items:center` |
 | `Split(r, gap)` | `display:flex; flex-wrap:wrap; gap:var(--gap)`, and `> * { flex-grow:1; flex-basis:calc((40rem - 100%) * 999) }` plus `> :first-child { flex-grow:var(--ratio) }` — stacks below ~40rem of **its own** width, no query and no wrapper element |
 | `Grid(maxCols, min, gap)` | `display:grid; gap:var(--gap); --cols:maxCols; grid-template-columns:repeat(auto-fit, minmax(max(min(var(--track),100%), calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols))), 1fr))` — reflows by **its own** width, never past `maxCols`; `maxCols < 1` fails `Validate()` |
+| `Tiles(min, gap)` | `display:grid; gap:var(--gap); grid-template-columns:repeat(auto-fill, minmax(min(var(--track),100%),1fr))` — tiles of about the same size (photos, files), as many per row as fit at least `min` wide. `auto-fill` keeps the empty tracks, so a row with two tiles leaves them at tile size; `Grid`'s `auto-fit` would stretch each to half the row |
 | `FixedGrid(cols, gap)` | `display:grid; gap:var(--gap); grid-template-columns:repeat(var(--cols), minmax(0,1fr))` — unlike `Grid`, the column count never reflows. `--cols` is a value, not a literal `repeat(N,1fr)`: a stylesheet builder works on a zero-value receiver and cannot read an instance field, so a count only known at runtime (a month strip sized by an instance's field) is set the same way any other per-instance value crosses into an otherwise-static sheet — the host overrides `--cols` inline on the element |
 | `Center(max)` | `margin-inline:auto; width:100%; max-width:var(--max-width)` |
 | `FillCentered()` | `display:grid; place-items:center; min-height:100%; width:100%` |

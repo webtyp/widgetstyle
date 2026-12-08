@@ -34,6 +34,9 @@ func (r rule) Decls(layer widget.Layer) []string {
 			decls = append(decls, "--gap: "+spaceVar(r.flowGap)+";")
 			decls = append(decls, "--track: "+columnWidthValue(r.flowWidth)+";")
 			decls = append(decls, "--cols: "+fmt.Sprint(r.flowCols)+";")
+		case flowTiles:
+			decls = append(decls, "--gap: "+spaceVar(r.flowGap)+";")
+			decls = append(decls, "--track: "+columnWidthValue(r.flowWidth)+";")
 		case flowFixedGrid:
 			decls = append(decls, "--gap: "+spaceVar(r.flowGap)+";")
 			decls = append(decls, "--cols: "+fmt.Sprint(r.flowCols)+";")

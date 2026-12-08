@@ -61,6 +61,8 @@ func (s *Sheet) emitDevices(sb *fmt.Conv) {
 					devWidSB.WriteString(formatRule([]string{sel}, []string{"display: grid;", "gap: var(--gap);", gridTrack}))
 				case flowFixedGrid:
 					devWidSB.WriteString(formatRule([]string{sel}, []string{"display: grid;", "gap: var(--gap);", "grid-template-columns: repeat(var(--cols), minmax(0, 1fr));"}))
+				case flowTiles:
+					devWidSB.WriteString(formatRule([]string{sel}, []string{"display: grid;", "gap: var(--gap);", tilesTrack}))
 				case flowCenter:
 					devWidSB.WriteString(formatRule([]string{sel}, []string{"margin-inline: auto;", "max-width: var(--max-width);", "width: 100%;"}))
 				case flowFillCentered:

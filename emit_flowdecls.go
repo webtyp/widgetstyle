@@ -24,6 +24,8 @@ func flowSelfDecls(r rule) []string {
 		return []string{"display: grid;", "gap: var(--gap);", gridTrack}
 	case flowFixedGrid:
 		return []string{"display: grid;", "gap: var(--gap);", "grid-template-columns: repeat(var(--cols), minmax(0, 1fr));"}
+	case flowTiles:
+		return []string{"display: grid;", "gap: var(--gap);", tilesTrack}
 	case flowCenter:
 		return []string{"margin-inline: auto;", "max-width: var(--max-width);", "width: 100%;"}
 	case flowFillCentered:

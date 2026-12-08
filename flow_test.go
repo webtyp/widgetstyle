@@ -130,3 +130,20 @@ func TestGridWithoutColumnsFailsValidate(t *testing.T) {
 		t.Fatal("Grid(0, …) must fail Validate(): a grid with no column cap is not a grid")
 	}
 }
+
+// Tiles keeps a tile at its own size (auto-fill): two photos in a wide row stay two thumbnails instead of
+// stretching to half the row each, as Grid's auto-fit would.
+func TestTilesKeepTheirSizeInAWideRow(t *testing.T) {
+	w := testWidget{name: "w", kind: widget.Region}
+
+	s := widgetstyle.For(w).Root(widgetstyle.Tiles(widgetstyle.ColumnThumbnail, widgetstyle.Space2)).Stylesheet().String()
+
+	for _, want := range []string{
+		"grid-template-columns: repeat(auto-fill, minmax(min(var(--track), 100%), 1fr));",
+		"--track: var(--column-thumbnail",
+	} {
+		if !strings.Contains(s, want) {
+			t.Errorf("expected %q, got:\n%s", want, s)
+		}
+	}
+}

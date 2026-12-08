@@ -15,7 +15,7 @@ import (
 // `animation: none` reduced-motion rule, and only this pass knows which parts
 // used the flow.
 func (s *Sheet) emitPrimitives(sb *fmt.Conv, parts []widget.Part) (autoRotateSels []string) {
-	var stackSel, rowSel, splitSel, gridSel, fixedGridSel, centerSel, fillCenteredSel, scrollRowSel, scrollRowFreeSel, mediaBoxSel []string
+	var stackSel, rowSel, splitSel, gridSel, tilesSel, fixedGridSel, centerSel, fillCenteredSel, scrollRowSel, scrollRowFreeSel, mediaBoxSel []string
 	var coverSels []string
 
 	var sidebarInfos []sidebarInfo
@@ -46,6 +46,8 @@ func (s *Sheet) emitPrimitives(sb *fmt.Conv, parts []widget.Part) (autoRotateSel
 				gridSel = append(gridSel, sel)
 			case flowFixedGrid:
 				fixedGridSel = append(fixedGridSel, sel)
+			case flowTiles:
+				tilesSel = append(tilesSel, sel)
 			case flowCenter:
 				centerSel = append(centerSel, sel)
 			case flowFillCentered:
@@ -187,6 +189,12 @@ func (s *Sheet) emitPrimitives(sb *fmt.Conv, parts []widget.Part) (autoRotateSel
 		"display: grid;",
 		"gap: var(--gap);",
 		gridTrack,
+	})
+
+	emitPrimitive(tilesSel, []string{
+		"display: grid;",
+		"gap: var(--gap);",
+		tilesTrack,
 	})
 
 	emitPrimitive(fixedGridSel, []string{

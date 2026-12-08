@@ -121,6 +121,8 @@ func columnWidthValue(cw ColumnWidth) string {
 		return css.ColumnMedium.Var()
 	case ColumnWide:
 		return css.ColumnWide.Var()
+	case ColumnThumbnail:
+		return css.ColumnThumbnail.Var()
 	default:
 		return css.ColumnNarrow.Var()
 	}

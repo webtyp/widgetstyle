@@ -18,6 +18,7 @@ const (
 	flowSlideDeck
 	flowFixedGrid
 	flowAutoRotate
+	flowTiles
 )
 
 // AutoRotateLayers is the fixed number of stacked children AutoRotate()
@@ -84,6 +85,24 @@ func Grid(maxCols int, min ColumnWidth, gap Space) Option {
 // overflows) and the width that leaves room for exactly --cols columns —
 // which is what keeps auto-fit from ever creating more than --cols.
 const gridTrack = "grid-template-columns: repeat(auto-fit, minmax(max(min(var(--track), 100%), calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols))), 1fr));"
+
+// Tiles lays children out as tiles of about the same size — a photo, a file — as many per row as fit at least min
+// wide, starting at the inline start. Unlike Grid(), a row with few tiles does not stretch them to fill it: two
+// photos stay two thumbnails, not two halves of the row. Use Grid() for fields and cards that should share a row.
+//
+//	Root(widgetstyle.Tiles(widgetstyle.ColumnThumbnail, widgetstyle.Space2))
+func Tiles(min ColumnWidth, gap Space) Option {
+	return func(r *rule) {
+		r.hasFlow = true
+		r.flowType = flowTiles
+		r.flowWidth = min
+		r.flowGap = gap
+	}
+}
+
+// tilesTrack is Tiles' column template: auto-fill keeps the empty tracks, so a tile never grows past its share of a
+// full row; min() keeps one tile inside a container narrower than the track.
+const tilesTrack = "grid-template-columns: repeat(auto-fill, minmax(min(var(--track), 100%), 1fr));"
 
 // FixedGrid lays out children in exactly cols equal-width columns; unlike
 // Grid()'s auto-fit/minmax, the column count never reflows on its own. Use
