@@ -174,7 +174,8 @@ func PagesInView(n int) Option {
 	}
 }
 
-// MediaBox defines a box of fixed aspect ratio.
+// MediaBox defines a box of fixed aspect ratio. With Capped() the cap holds both ways: the box is never taller than
+// the cap and its width shrinks to keep the ratio, so a picture at most half the screen tall is never banded.
 func MediaBox(a Aspect) Option {
 	return func(r *rule) {
 		r.hasFlow = true

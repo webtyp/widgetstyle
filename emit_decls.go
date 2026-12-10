@@ -11,6 +11,10 @@ import (
 func (r rule) Decls(layer widget.Layer) []string {
 	var decls []string
 
+	if r.fitInside {
+		decls = append(decls, "inline-size: 100%;", "block-size: 100%;", "min-block-size: 0;", "object-fit: contain;")
+	}
+
 	// as an inherited custom property: any Scroll() descendant — in this
 	// widget or another — reserves it through var(--floating-bottom, 0px).
 	if r.hasFloatingChrome {
@@ -108,6 +112,11 @@ func (r rule) Decls(layer widget.Layer) []string {
 	// max-block-size cannot be beaten by the height: 100% Scroll() emits.
 	if r.hasCapped {
 		decls = append(decls, "max-block-size: "+extentValue(r.capped)+";")
+		// A box of fixed aspect ratio keeps it under the cap: its width shrinks with its height instead of staying
+		// full and leaving bands beside a picture that no longer fills it.
+		if r.hasFlow && r.flowType == flowMediaBox {
+			decls = append(decls, "max-inline-size: calc("+extentValue(r.capped)+" * "+aspectValue(r.flowAspect)+");")
+		}
 	}
 	if r.hasIcon {
 		v := iconSizeValue(r.icon)
@@ -198,6 +207,10 @@ func (r rule) Decls(layer widget.Layer) []string {
 
 	if r.hidden {
 		decls = append(decls, "display: none;")
+	}
+
+	if r.noBox {
+		decls = append(decls, "display: contents;")
 	}
 
 	return decls

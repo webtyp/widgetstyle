@@ -26,6 +26,11 @@ const (
 	AccentOutline
 	Inverse
 	PrimaryInset
+	// Warning is "safe, but look": the deep amber of css.ColorWarning with its white figure (an offline count).
+	Warning
+	// Notice is Warning inverted, the calmest of the three notification levels: a white bubble with an amber figure
+	// ("something new, look when you can").
+	Notice
 )
 
 func (s Surface) String() string {
@@ -70,6 +75,10 @@ func (s Surface) String() string {
 		return "Inverse"
 	case PrimaryInset:
 		return "PrimaryInset"
+	case Warning:
+		return "Warning"
+	case Notice:
+		return "Notice"
 	default:
 		return "Unknown"
 	}
@@ -196,6 +205,16 @@ func (s Surface) resolve() triplet {
 		return triplet{
 			bg: css.ColorSuccess.EnhancedVar(), text: css.ColorOnSuccess.EnhancedVar(),
 			bgStatic: css.ColorSuccess.LightValue(), textStatic: css.ColorOnSuccess.LightValue(),
+		}
+	case Warning:
+		return triplet{
+			bg: css.ColorWarning.EnhancedVar(), text: css.ColorOnWarning.EnhancedVar(),
+			bgStatic: css.ColorWarning.LightValue(), textStatic: css.ColorOnWarning.LightValue(),
+		}
+	case Notice:
+		return triplet{
+			bg: css.ColorOnWarning.EnhancedVar(), text: css.ColorWarning.EnhancedVar(),
+			bgStatic: css.ColorOnWarning.LightValue(), textStatic: css.ColorWarning.LightValue(),
 		}
 	case Danger:
 		return triplet{

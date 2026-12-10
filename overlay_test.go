@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"webtyp.com/css"
 	"webtyp.com/widget"
 	"webtyp.com/widgetstyle"
 )
@@ -176,5 +177,45 @@ func TestRevealedByWinsOverCenterContent(t *testing.T) {
 	noneIdx := strings.Index(ruleBlock, "display: none;")
 	if noneIdx < flexIdx {
 		t.Errorf("expected display: none; to come AFTER display: flex;, got:\n%s", ruleBlock)
+	}
+}
+
+func TestInputBox(t *testing.T) {
+	w := testWidget{name: "ib", kind: widget.Form}
+	s := widgetstyle.For(w).
+		Part("field", widgetstyle.InputBox()).
+		Stylesheet().String()
+
+	for _, want := range []string{
+		"min-height: var(--control-height",
+		"border-radius: var(--radius-md",
+		"border: 1px solid var(--color-outline",
+	} {
+		if !strings.Contains(s, want) {
+			t.Errorf("InputBox() missing %q, got:\n%s", want, s)
+		}
+	}
+}
+
+func TestDeviceVeilRequiresBackdrop(t *testing.T) {
+	w := testWidget{name: "dv", kind: widget.Combobox}
+	// Valid: Backdrop on base Part, Veil only on Mobile.
+	valid := widgetstyle.For(w).
+		Part("backdrop", widgetstyle.Backdrop(widgetstyle.Viewport)).
+		On(css.Mobile, "backdrop", widgetstyle.Veil())
+	if errs := valid.Validate(); len(errs) != 0 {
+		t.Fatalf("expected valid sheet, got errs: %v", errs)
+	}
+	out := valid.Stylesheet().String()
+	if !strings.Contains(out, "@media "+css.Mobile.Query()) || !strings.Contains(out, "backdrop-filter: blur(") {
+		t.Errorf("expected mobile @media Veil(), got:\n%s", out)
+	}
+
+	// Invalid: Veil on Mobile without Backdrop anywhere on that part.
+	invalid := widgetstyle.For(w).
+		Part("panel", widgetstyle.As(widgetstyle.Panel)).
+		On(css.Mobile, "panel", widgetstyle.Veil())
+	if errs := invalid.Validate(); len(errs) == 0 {
+		t.Errorf("expected validation error for On(Mobile, Veil()) without Backdrop()")
 	}
 }

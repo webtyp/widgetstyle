@@ -35,6 +35,7 @@ const (
 	TextLg
 	TextXl
 	Text2xl
+	TextDisplay // a figure read from a few metres away: a counter beside a machine
 )
 
 // Weight is the font weight scale.

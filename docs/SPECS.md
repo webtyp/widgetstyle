@@ -87,12 +87,16 @@ A surface resolves background, text, border and **radius** together. It does
 | `Inactive` | `--color-surface` | `--color-muted` | — | `RadiusSm` |
 | `AccentOutline` | — (repaints nothing) | — | inset `1px` ring in `--color-accent` | none |
 | `Inverse` | `--color-on-surface` | `--color-background` | — | none |
+| `Warning` | `--color-warning` | `--color-on-warning` | — | `RadiusSm` |
+| `Notice` | `--color-on-warning` | `--color-warning` | — | `RadiusSm` |
 
 `AccentOutline` is the *passing* state (hover, focus) of a part that must keep its own fill and label: a ring and
 nothing else, drawn inset so it takes no layout space and is never clipped by an `overflow` ancestor. The fill
 (`Accent`) is the confirmed state. `Inverse` is the page turned inside out — body ink as the fill, the page colour
 as the text, in both themes — for a message floating over any background (a toast); no brand colour reads on a
 primary header, on white and on a dark theme alike.
+
+Every surface also emits `-webkit-text-fill-color` with its text colour so inherited fills (such as an active nav item) never override nested surfaces.
 
 Explicit `Round()` or `Raise()` on the same rule overrides the surface default.
 `Pad()` is always explicit — there is no default to override.

@@ -72,22 +72,26 @@ func slideDeckPageDecls(m Motion) []string {
 }
 
 // slideDeckCurrentDecls: el panel activo entra hasta su sitio y es visible desde
-// el primer fotograma, para que se le vea llegar.
+// el primer fotograma, para que se le vea llegar. En su sitio no lleva transform
+// (none, no translateX(0)): cualquier transform, aunque sea cero, convierte la capa
+// en el bloque contenedor de lo `position: fixed` de adentro y un diálogo del
+// módulo quedaría encerrado y recortado en su tarjeta. none se anima igual.
 func slideDeckCurrentDecls(m Motion) []string {
 	d := motionDurationVar(m)
 	return []string{
-		"transform: translateX(0);",
+		"transform: none;",
 		"visibility: visible;",
 		"transition: transform " + d + " " + css.EaseInOut.Var() + ", visibility 0s;",
 	}
 }
 
 // drawerRevealDecls is the "arrived" state a RevealedBy applies to a Drawer:
-// the same shape as slideDeckCurrentDecls, so a drawer's entry and exit share
+// transform none (never translateX(0), which would trap the drawer's fixed
+// descendants, such as a dialog, inside it), the same shape as slideDeckCurrentDecls, so a drawer's entry and exit share
 // one transition instead of the exit being a discrete display flip. MotionNone
 // drops the transition (snap into place, still no display toggle).
 func drawerRevealDecls(m Motion) []string {
-	d := []string{"transform: translateX(0);", "visibility: visible;"}
+	d := []string{"transform: none;", "visibility: visible;"}
 	if m != MotionNone {
 		d = append(d, "transition: transform "+motionDurationVar(m)+" "+css.EaseInOut.Var()+", visibility 0s;")
 	}

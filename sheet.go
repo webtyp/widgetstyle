@@ -171,6 +171,7 @@ type rule struct {
 	pushEnd       bool
 	scroll        bool
 	keepSize      bool
+	fitInside     bool
 	edgeToEdge    bool
 	hideOverflow  bool
 	skipOffscreen bool
@@ -212,6 +213,7 @@ type rule struct {
 	hasRevealed   bool
 
 	hidden bool
+	noBox  bool // ChildrenJoinParent: display: contents
 	shown  bool
 }
 

@@ -51,6 +51,18 @@ func (s *Sheet) validateParts(errs []error) []error {
 	for p, pr := range s.partRules {
 		checkVeil(p, pr)
 	}
+	for k, dr := range s.deviceRules {
+		if !dr.hasVeil || dr.hasBackdrop {
+			continue
+		}
+		base := s.rootRule
+		if k.part != "" {
+			base = s.partRules[k.part]
+		}
+		if !base.hasBackdrop {
+			errs = append(errs, fmt.Errf("sheet %s: part %q: Veil() requires Backdrop()", string(s.widget.WidgetName()), string(k.part)))
+		}
+	}
 
 	// Grid's cap and FixedGrid's count are both --cols: below 1 the track
 	// divides by zero (or a negative) and the browser drops the declaration,

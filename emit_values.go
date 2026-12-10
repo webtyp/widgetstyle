@@ -185,6 +185,8 @@ func textSizeVar(ts TextSize) string {
 		return css.TextXl.Var()
 	case Text2xl:
 		return css.Text2xl.Var()
+	case TextDisplay:
+		return css.TextDisplay.Var()
 	default:
 		return "inherit"
 	}
@@ -283,6 +285,8 @@ func familyBase(s Surface) css.Token {
 		return css.ColorSuccess
 	case Danger:
 		return css.ColorDanger
+	case Warning:
+		return css.ColorWarning
 	case Subtle:
 		// Subtle is a resting treatment — transparent background, muted
 		// text — with no background of its own. Its interaction states

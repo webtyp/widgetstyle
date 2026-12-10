@@ -71,20 +71,17 @@ func (r rule) surfaceDecls() []string {
 				decls = append(decls, "color: "+t.textStatic+";")
 			}
 			decls = append(decls, "color: "+t.text+";")
-			// Safari paints a :disabled control's text with its own
-			// -webkit-text-fill-color, which WINS over color — a read-only
-			// field styled for legibility still came out washed grey on iOS
-			// while every other browser honoured the color above. Only state
-			// rules pay for the extra pair: disabled/locked is a state, and a
-			// surface's promise to resolve text together with its background
-			// is not kept on the one platform where the text half is silently
-			// overridden.
-			if r.overlay {
-				if t.textStatic != "" {
-					decls = append(decls, "-webkit-text-fill-color: "+t.textStatic+";")
-				}
-				decls = append(decls, "-webkit-text-fill-color: "+t.text+";")
+			// -webkit-text-fill-color WINS over color and is inherited. Safari
+			// paints a :disabled control's text with its own fill (a read-only
+			// field came out washed grey on iOS), and a state rule's fill — the
+			// white of a current nav item — reaches every descendant: a
+			// notification bubble inside it painted its amber figure white on
+			// white. A surface promises to resolve its text together with its
+			// background, so every surface, not only state rules, emits the pair.
+			if t.textStatic != "" {
+				decls = append(decls, "-webkit-text-fill-color: "+t.textStatic+";")
 			}
+			decls = append(decls, "-webkit-text-fill-color: "+t.text+";")
 		}
 		if t.border != "" && !r.overlay {
 			// A state rule repaints its border as a shadow ring through

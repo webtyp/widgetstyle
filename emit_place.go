@@ -23,6 +23,10 @@ func (r rule) placementDecls(layer widget.Layer) []string {
 	if r.hasBackdrop {
 		if r.backdropScope == Viewport {
 			decls = append(decls, "position: fixed;")
+			// A <dialog> shown in the top layer (modaldialog, dom.Reference.Modal) brings the browser's own box:
+			// border, margin auto, a max size and width/height fit-content that would beat inset: 0. Reset to what a
+			// div already has, so the wash is the whole screen whichever element carries it.
+			decls = append(decls, "margin: 0;", "border: 0;", "width: auto;", "height: auto;", "max-width: none;", "max-height: none;", "color: inherit;")
 		} else {
 			decls = append(decls, "position: absolute;")
 		}
@@ -59,7 +63,7 @@ func (r rule) placementDecls(layer widget.Layer) []string {
 			decls = append(decls, z)
 		}
 		// Parked off-screen but STILL in the layout: a transform (not
-		// display) is what RevealedBy can transition back to translateX(0),
+		// display) is what RevealedBy can transition back to transform: none,
 		// so open AND close are the same choreographed slide. visibility
 		// drops it from the tab order; on the way out it is delayed to the
 		// end of the slide (visibility 0s linear <dur>) — the SlideDeck

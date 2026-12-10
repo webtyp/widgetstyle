@@ -153,7 +153,7 @@ func TestDrawerAnchorsToEdge(t *testing.T) {
 	}
 	// The RevealedBy state is the "arrived" slide — same transition, so close
 	// animates too — never a bare display flip.
-	if !strings.Contains(s, "[data-open=\"true\"] {\n  transform: translateX(0);") {
+	if !strings.Contains(s, "[data-open=\"true\"] {\n  transform: none;") {
 		t.Errorf("expected RevealedBy to emit the arrived slide state, not display:\n%s", s)
 	}
 	if strings.Contains(s, "[data-open=\"true\"] {\n  display:") {

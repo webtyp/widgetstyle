@@ -149,6 +149,17 @@ func Hide() Option {
 	}
 }
 
+// ChildrenJoinParent makes the part draw no box of its own: its children lay out as children of its parent. A list
+// keeps its meaning for a screen reader while its items share the parent's grid with tiles that are not items (a
+// strip's files after the tiles that add one).
+//
+//	s.Root(style.ChildrenJoinParent())
+func ChildrenJoinParent() Option {
+	return func(r *rule) {
+		r.noBox = true
+	}
+}
+
 // VisuallyHidden removes the element from sight while leaving it in the
 // accessibility tree and in the tab order — the opposite trade to Hide(), which
 // removes it from both.
@@ -206,6 +217,19 @@ func ControlBox() Option {
 func ControlBoxCompact() Option {
 	return func(r *rule) {
 		r.controlBoxCompact = true
+	}
+}
+
+// InputBox is the single recipe for an input control box — a form field,
+// search bar, combobox header, or collapsed date trigger. It pins the Field
+// surface (background, hairline outline, foreground), standard RadiusMd corners,
+// and the shared ControlBox() height (--control-height), so every input
+// control across form and components reads as one visual family.
+func InputBox() Option {
+	return func(r *rule) {
+		r.hasSurface, r.surface = true, Field
+		r.hasRound, r.round = true, RadiusMd
+		r.controlBox = true
 	}
 }
 
@@ -293,6 +317,16 @@ func HitArea() Option {
 func IconCapCompact() Option {
 	return func(r *rule) {
 		r.iconCapCompact = true
+	}
+}
+
+// FitInside shows a picture or video whole inside its box: as large as the box allows (a small one grows), keeping
+// its proportions, never cropped nor stretched, whatever width its markup asks for (a viewer in full screen).
+//
+//	Part(PartImageWhole, widgetstyle.FitInside())
+func FitInside() Option {
+	return func(r *rule) {
+		r.fitInside = true
 	}
 }
 

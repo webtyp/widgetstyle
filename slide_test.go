@@ -39,8 +39,10 @@ func TestSlideDeckRevealsTheCurrentPage(t *testing.T) {
 	if !strings.Contains(s, `.w__x > *[data-current="true"]`) {
 		t.Errorf("expected the current-page selector, got:\n%s", s)
 	}
-	if !strings.Contains(s, "transform: translateX(0);") {
-		t.Errorf("expected the current page to sit in the box, got:\n%s", s)
+	// none, never translateX(0): any transform makes the page the containing block of its fixed descendants, and a
+	// module's dialog would be trapped and clipped inside its card.
+	if !strings.Contains(s, "transform: none;") || strings.Contains(s, "translateX(0)") {
+		t.Errorf("expected the current page to sit in the box with no transform, got:\n%s", s)
 	}
 }
 
