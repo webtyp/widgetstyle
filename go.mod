@@ -11,5 +11,5 @@ require (
 
 require (
 	webtyp.com/color v0.1.2 // indirect
-	webtyp.com/font v0.0.5 // indirect
+	webtyp.com/font v0.0.7 // indirect
 )
