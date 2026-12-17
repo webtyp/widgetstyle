@@ -93,6 +93,8 @@ func splitRatioValue(r SplitRatio) string {
 		return "2"
 	case SplitThreeQuarters:
 		return "3"
+	case SplitOneThird:
+		return "0.5"
 	default:
 		return "1"
 	}

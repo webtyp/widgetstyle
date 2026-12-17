@@ -82,6 +82,7 @@ const (
 	SplitHalf SplitRatio = iota
 	SplitTwoThirds
 	SplitThreeQuarters
+	SplitOneThird // the first partition is the narrow one: 1/3 - 2/3
 )
 
 // Aspect is the aspect ratio for MediaBox containers.

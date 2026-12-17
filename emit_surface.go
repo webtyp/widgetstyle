@@ -92,6 +92,9 @@ func (r rule) surfaceDecls() []string {
 			}
 			decls = append(decls, "border: "+t.border+";")
 		}
+		if t.noBorder {
+			decls = append(decls, "border: 0;")
+		}
 	}
 
 	// The one box-shadow decision point: Raise() and a state border both paint

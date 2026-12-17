@@ -31,6 +31,12 @@ const (
 	// Notice is Warning inverted, the calmest of the three notification levels: a white bubble with an amber figure
 	// ("something new, look when you can").
 	Notice
+	// Desk is the dim, borderless table a document or a picture lies on in a viewer: the same mid grey in both themes,
+	// so the white sheet on it stands out as the thing to read.
+	Desk
+	// Paper is a printed sheet seen on screen: white with dark text whatever the theme (it is what comes out of the
+	// printer) and no border — not even the one a browser draws around an <iframe>. Pair it with Raise.
+	Paper
 )
 
 func (s Surface) String() string {
@@ -79,6 +85,10 @@ func (s Surface) String() string {
 		return "Warning"
 	case Notice:
 		return "Notice"
+	case Desk:
+		return "Desk"
+	case Paper:
+		return "Paper"
 	default:
 		return "Unknown"
 	}
@@ -88,6 +98,10 @@ func (s Surface) String() string {
 // named constant because the same prefix is stripped when the border is
 // repainted as a state shadow ring (see ringShadow).
 const borderStyle = "1px solid "
+
+// deskGrey is the Desk: a neutral mid grey with a cool hint, dark enough for a white sheet to stand out in the light
+// theme and light enough to tell apart from the page in the dark one.
+const deskGrey = "#7d7c85"
 
 // triplet represents the combination of background, text, and border.
 //
@@ -110,6 +124,10 @@ type triplet struct {
 
 	borderVar string
 
+	// noBorder removes any border the element brings (the 2px inset one of an <iframe>), for a surface that is
+	// drawn by its shadow alone (Paper).
+	noBorder bool
+
 	// inset paints a state border's shadow ring INSIDE the box instead of
 	// outside it (see ringShadow). Set only by AccentOutline, whose ring sits
 	// on top of whatever the part already shows and must not be clipped by a
@@ -120,6 +138,13 @@ type triplet struct {
 // resolve translates a Surface to its corresponding triplet of styles.
 func (s Surface) resolve() triplet {
 	switch s {
+	case Desk:
+		return triplet{
+			bg: deskGrey, text: css.ColorOnPrimary.EnhancedVar(),
+			bgStatic: deskGrey, textStatic: css.ColorOnPrimary.LightValue(),
+		}
+	case Paper:
+		return triplet{bg: "#ffffff", text: "#1f1e26", noBorder: true}
 	case Page:
 		return triplet{
 			bg: css.ColorBackground.EnhancedVar(), text: css.ColorOnSurface.EnhancedVar(),

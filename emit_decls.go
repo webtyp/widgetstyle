@@ -218,8 +218,9 @@ func (r rule) Decls(layer widget.Layer) []string {
 
 // fillAndGrowDecls grow into the parent's free height and never shrink below the content: inside a flex column of
 // definite height the result is max(parent, content), and it is definite, so a child's height: 100% resolves
-// against it (CSS Flexbox §9.8).
-var fillAndGrowDecls = []string{"flex: 1 0 auto;"}
+// against it (CSS Flexbox §9.8). align-self: stretch fills the width too, even in a parent that centres its
+// children (CenterContent): a replaced element such as an <iframe> would otherwise keep its 300 px default.
+var fillAndGrowDecls = []string{"flex: 1 0 auto;", "align-self: stretch;"}
 
 func primitiveDecls(r rule) []string {
 	var decls []string

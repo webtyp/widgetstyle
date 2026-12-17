@@ -33,6 +33,7 @@ func TestSplitRatioIsUnitlessForFlexGrow(t *testing.T) {
 		{widgetstyle.SplitHalf, "--ratio: 1;"},
 		{widgetstyle.SplitTwoThirds, "--ratio: 2;"},
 		{widgetstyle.SplitThreeQuarters, "--ratio: 3;"},
+		{widgetstyle.SplitOneThird, "--ratio: 0.5;"},
 	} {
 		s := widgetstyle.For(wd).Root(widgetstyle.Split(tc.ratio, widgetstyle.Space2)).Stylesheet().String()
 		if !strings.Contains(s, tc.want) {

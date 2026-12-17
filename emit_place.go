@@ -188,9 +188,11 @@ func (r rule) placementDecls(layer widget.Layer) []string {
 	}
 
 	if r.centerContent {
+		// safe: content taller or wider than the box starts at its edge instead of spilling past the top, where no
+		// scroll reaches it (a document on a viewer's desk). A browser without the keyword keeps plain center.
 		decls = append(decls, "display: flex;")
-		decls = append(decls, "align-items: center;")
-		decls = append(decls, "justify-content: center;")
+		decls = append(decls, "align-items: center;", "align-items: safe center;")
+		decls = append(decls, "justify-content: center;", "justify-content: safe center;")
 	}
 
 	if r.startContent {

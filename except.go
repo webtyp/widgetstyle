@@ -7,7 +7,7 @@ func Fill() Option {
 	}
 }
 
-// FillAndGrow is at least as tall as its parent and grows with its content: it never ends short of the parent and
+// FillAndGrow is as wide as its parent, at least as tall, and grows with its content: it never ends short of the parent and
 // its content never escapes it. Use it for the box a shell puts a page in, inside a parent that scrolls (Scroll());
 // Fill() is exactly the parent's height, so taller content would spill out of it.
 //
@@ -100,7 +100,8 @@ func PushEnd() Option {
 // CenterContent centers whatever the element contains, on both axes. A button
 // holding nothing but an icon needs it: the icon is a replaced element with
 // display: block, so the text-align a button carries by default does not move
-// it and it sits against the leading edge.
+// it and it sits against the leading edge. Content bigger than the box is not centred: it starts at the box's edge,
+// so a Scroll() region shows all of it.
 func CenterContent() Option {
 	return func(r *rule) {
 		r.centerContent = true
