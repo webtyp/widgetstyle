@@ -260,6 +260,14 @@ func Blink() Option {
 	}
 }
 
+// Slide runs a stripe (40% of its container) across the container again and again: the "working, no
+// end in sight" bar. Put it in a part that hides its overflow.
+func Slide() Option {
+	return func(r *rule) {
+		r.hasSlide = true
+	}
+}
+
 // Breathe rises slightly from its base every 4s.
 func Breathe() Option {
 	return func(r *rule) {

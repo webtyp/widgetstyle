@@ -1,7 +1,7 @@
 package main
 
 import (
-	"webtyp.com/fmt"
+	"fmt"
 	"webtyp.com/widget"
 	"webtyp.com/widgetstyle"
 )

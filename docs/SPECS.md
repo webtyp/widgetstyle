@@ -233,6 +233,7 @@ func Animate(Motion) Option
 func Wave() Option
 func Pulse() Option
 func Blink() Option
+func Slide() Option
 func Breathe() Option
 func Frame(index, count int, c Cadence) Option
 func Pivot(origin string) Option
@@ -251,7 +252,9 @@ func ChipBox() Option
 func Hide() Option
 func CenterContent() Option
 func CenterSelf() Option
+func Overlap() Option
 func StartContent() Option
+func TextStart() Option
 func Anchor() Option
 func Docked(scope Scope, edge Edge, side Side, gap Space) Option
 func DockedClear(s Space) Option
@@ -267,6 +270,8 @@ func EdgeToEdge() Option
 func HideOverflow() Option
 func Backdrop(Scope) Option
 func Veil() Option
+func SharpVeil() Option
+func BottomSheet(m Motion) Option
 func Cover() Option
 func Sidebar(side Side, width RailWidth, gap Space) Option
 func SlideDeck(m Motion) Option
@@ -290,6 +295,7 @@ func FloatMiddle(side Side, gap Space) Option
 | `Backdrop(Parent)` | `position:absolute; inset:0; z-index:1` — the local level only: on the overlay layer it would tie with the panel it is supposed to sit behind |
 | `Backdrop(Viewport)` | `position:fixed; inset:0; z-index:var(<Kind layer>)` |
 | `Veil()` | `background-color: color-mix(in srgb, var(--color-surface,<fallback>) 60%, transparent)` |
+| `SharpVeil()` | the same wash as `Veil()` and **no** `backdrop-filter`: the page behind stays sharp (a popover sheet from a control the person must still recognise). Requires `Backdrop()` like `Veil()` |
 | `Glyph(s)` | `color:<surface base>; fill:currentColor` — tints the content, paints no background |
 | `Paint(s)` | SVG shape: `fill:<surface background>; stroke:<surface border colour>` |
 | `Ink(s)` | SVG text: `fill:<surface text colour>; stroke:none` |
@@ -301,7 +307,9 @@ func FloatMiddle(side Side, gap Space) Option
 | `Hide()` | `display:none` — for use inside `On()`, the inverse of `OnlyOn` |
 | `CenterContent()` | `display:flex; align-items:center; justify-content:center` |
 | `CenterSelf()` | `margin-inline:auto` — centers the part itself within the space its container gives it; the counterpart of `CenterContent()`, which centers what a part contains. Needed alongside `IconBox()`/`Width()` inside a wider flex/grid track: an item with an explicit size does not stretch to fill the track and defaults to the leading edge |
+| `Overlap()` | with `Flyout()`: `inset-block-start:0` instead of `100%` — the flyout starts at the top of its anchor and covers it, so it reads as the control opened up. `Overlap()` without `Flyout()` is rejected |
 | `StartContent()` | `display:flex; align-items:center; justify-content:flex-start` |
+| `TextStart()` | `text-align:start` (a button centres its text) |
 | `Docked(scope, edge, side, gap)` | `position:{absolute\|fixed}; margin:0; inset-block-{start\|end}:<gap>; inset-inline-{start\|end}:<gap>`; `z-index:var(<Kind layer>)` for `Viewport`, `z-index:1` for `Parent` — a `Parent` dock pins the element to the corner of the nearest **positioned** ancestor (the `Anchor()` only if nothing positioned sits between) and is a control inside its own box: it declares its local level against its unpositioned siblings, but must not tie with real overlays. A `Parent` dock is itself a containing block: a `Flyout()` inside it hangs from THIS box, not from whatever `Anchor()` sits above — `Validate()` rejects that theft (see `Within()`) |
 | `DockedClear(space)` | adds `space` to `Docked`'s **block-axis** distance only (`inset-block-{start\|end}: calc(<gap> + <space>)`; the inline gap is untouched) — the room to keep clear of chrome along that edge, e.g. a toast docked below an app bar. A `SpaceNone` term inside that `calc()` (and inside `FloatingChrome`'s and `ScrollGutter`'s) is emitted as `0px`: a bare `0` there is a `<number>` and invalidates the sum. Requires `Docked` on the same part |
 | `Picker()` | for a part that is only ever a `<select>` (the widget carries `PartSelect` besides `PartInput`): inside `@supports (appearance: base-select)` — `appearance: base-select` on the control and its `::picker(select)`, the list on the page colour with an outline border and `RadiusMd`, each `option` padded, hover/focus as an inset 1px accent ring (no fill), `option:checked` filled with `--color-accent` / `--color-on-accent`, the checkmark hidden. Where `base-select` is unsupported nothing applies and the native list stays (Chrome/Edge ≥ 135 style it) |
@@ -310,6 +318,7 @@ func FloatMiddle(side Side, gap Space) Option
 | `Anchor()` | `position:relative` — makes the element a positioning reference. The containing block of a `Flyout()` is the nearest **positioned** ancestor, so this only becomes the reference if nothing positioned sits between the two; `Validate()` rejects the interposition (see `Within()`) |
 | `Flyout(side)` | `position:absolute; inset-block-start:100%; inset-inline-{start\|end}:0; z-index:var(<Kind layer>)` — the `100%` resolves against the nearest positioned ancestor; a positioned part between the element and its `Anchor()` steals the containing block, which the sheet detects through the declared part tree (`Within()`); a `Scroll()` part anywhere on the declared chain clips the panel, which the sheet also rejects (`Within()`) |
 | `Drawer(side, size)` | `position:fixed; inset-block:0; inset-inline-{start|end}:0; width:var(<size>); z-index:var(<Kind layer>)` |
+| `BottomSheet(m)` | `position:fixed; inset-inline:0; inset-block-end:0; width:100%; z-index:var(<Kind layer>)`; with `RevealedBy` it rests parked at `translateY(100%)` and slides in like `Drawer`. Pair with `Capped()` (a tall body scrolls instead of leaving the screen) and `Backdrop()+SharpVeil()`. Sets the width: no `Width()` |
 | `FloatMiddle(side, gap)` | `position:fixed; top:50%; transform:translateY(-50%); inset-block-end:auto; inset-inline-{start\|end}:var(--space-N); inset-inline-{start\|end}:auto` on the other side; `z-index:var(<Kind layer>)` — pins the element to the vertical middle of one viewport edge. The `50%` comes from `Size.Half`, never a literal; the centring transform is why it cannot combine with `Rotate()`/`Drawer()` (`Validate()` rejects both) |
 | `EdgeStrip(scope, side)` | `position:{absolute\|fixed}; inset-block:0; inset-inline-{start\|end}:0`; `z-index:var(<Kind layer>)` for `Viewport`, `z-index:1` for `Parent` — spans the FULL block axis of its `Scope` plus one inline edge, and deliberately emits no `width:` — the property that differentiates it from `Drawer()`, which forces one and hard-requires a paired `RevealedBy()`. `EdgeStrip` carries no such requirement: it is permanent chrome (a calendar's prev/next overlay strip), not a toggled panel. Like `Docked`/`OnEdge`, a `Parent`-scoped `EdgeStrip` is itself a containing block for a `Flyout()` descendant |
 | `Meter(thickness)` | `height:var(<thickness>); width:var(--meter-fill,0%)` — a thin bar whose fill fraction is a per-instance runtime value, not a scale step: the stylesheet declares only the SHAPE (that the length axis feeds `width`, with a `0%` fallback); the host sets ONLY the bare `--meter-fill:N%;` value inline, never a property name or selector |
@@ -318,6 +327,7 @@ func FloatMiddle(side Side, gap Space) Option
 | `Pulse()` | `transform-box: fill-box; transform-origin: center; animation: tw-pulse 2s ease-in-out infinite;` — breathes/pulses scale anchored at center. Automatically disabled under `@media (prefers-reduced-motion: reduce)`. Not combinable with `Rotate()`/`Wave()`/`OnEdge()`/`Drawer()`/`FloatMiddle()` — `Validate()` rejects the combination |
 | `Blink()` | `transform-box: fill-box; transform-origin: center; animation: tw-blink 4s ease-in-out infinite;` — closes and opens vertically every 4s. Automatically disabled under `@media (prefers-reduced-motion: reduce)`. Not combinable with `Rotate()`/`Wave()`/`Pulse()`/`OnEdge()`/`Drawer()`/`FloatMiddle()` — `Validate()` rejects the combination |
 | `Breathe()` | `transform-box: fill-box; transform-origin: 50% 100%; animation: tw-breathe 4s ease-in-out infinite;` — rises slightly from its base every 4s. Automatically disabled under `@media (prefers-reduced-motion: reduce)`. Not combinable with `Rotate()`/`Wave()`/`Pulse()`/`OnEdge()`/`Drawer()`/`FloatMiddle()` — `Validate()` rejects the combination |
+| `Slide()` | `width: 40%; animation: tw-slide 1.4s ease-in-out infinite;` — a stripe that crosses its container again and again (the indeterminate busy bar); put it in a part that hides its overflow. Disabled under `prefers-reduced-motion`. Not combinable with `Rotate()`/`Wave()`/`Pulse()`/`Blink()`/`Breathe()`/`Frame()`/`OnEdge()`/`Drawer()`/`FloatMiddle()` — `Validate()` rejects the combination |
 | `Frame(i, n, c)` | `animation-name: tw-frame-<n>; animation-duration: <n*ms>ms; animation-timing-function: step-end; animation-delay: <d>ms; animation-iteration-count: infinite;` — sets the part as one frame of a looping flipbook. Automatically disabled (and opacity 0 for i > 0) under `@media (prefers-reduced-motion: reduce)`. Not combinable with `Rotate()`/`Wave()`/`Pulse()`/`Blink()`/`Breathe()` — `Validate()` rejects the combination |
 | `Pivot(origin string)` | `transform-box: fill-box; transform-origin: <origin>;` — sets the transform origin. Not combinable with `Wave()`/`Pulse()`/`Blink()`/`Breathe()` which own `transform-origin` — `Validate()` rejects the combination |
 | `Rotate(t)` | `transform: rotate(<Turn degrees>)` — emits `0deg`/`90deg`/`180deg`/`270deg` by the `Turn` step. Pair with a state rule (`When`/`WhenWithin`) so the rotation IS the state, and with `Animate()` on the base rule so the turn is a transition. Not combinable with `Wave()`/`Pulse()`/`Blink()`/`Breathe()`/`OnEdge()`/`Drawer()`/`FloatMiddle()`: all already own the element's `transform`, and a second declaration would silently replace the first — `Validate()` rejects the combination |

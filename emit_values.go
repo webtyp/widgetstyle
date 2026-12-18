@@ -62,6 +62,8 @@ func extentValue(e Extent) string {
 		return "70dvh"
 	case ExtentFull:
 		return "100dvh"
+	case ExtentNear:
+		return "90dvh"
 	default:
 		return "70dvh"
 	}

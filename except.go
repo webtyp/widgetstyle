@@ -204,6 +204,16 @@ func StartContent() Option {
 	}
 }
 
+// TextStart aligns the element's text lines to the leading edge. A button
+// centres the text it holds, and a list row built as a button (time, name and
+// details, status) needs its lines to start at the same edge, whatever their
+// width. It moves text only; StartContent is the one that packs flex children.
+func TextStart() Option {
+	return func(r *rule) {
+		r.textStart = true
+	}
+}
+
 // ControlBox gives the element the shared control height, the rhythm every
 // interactive row in the app is measured against — a list row, a form field.
 // Pinning both to one token is what keeps them from drifting apart.

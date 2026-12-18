@@ -25,6 +25,7 @@ type rule struct {
 	pagesInView      int // PagesInView: children of a ScrollRow take 1/n of the strip
 
 	hasDrawer    bool
+	drawerBottom bool // Sheet: the panel rests on the block-end edge instead of an inline edge
 	drawerSide   Side
 	drawerSize   Size
 	drawerMotion Motion
@@ -50,6 +51,7 @@ type rule struct {
 
 	centerContent     bool
 	startContent      bool
+	textStart         bool
 	controlBox        bool
 	controlBoxCompact bool
 	hitArea           bool
@@ -110,6 +112,7 @@ type rule struct {
 	foreground bool
 	hasFlyout  bool
 	flyoutSide Side
+	flyoutOver bool // Overlap: the flyout starts at the top of its anchor, covering it, instead of under it
 
 	hasDivider        bool
 	dividerSide       Side
@@ -193,6 +196,7 @@ type rule struct {
 	hasWave      bool
 	hasPulse     bool
 	hasBlink     bool
+	hasSlide     bool
 	hasBreathe   bool
 	hasFrame     bool
 	frameIndex   int
@@ -209,6 +213,7 @@ type rule struct {
 	hasBackdrop   bool
 	backdropScope Scope
 	hasVeil       bool
+	veilNoBlur    bool // SharpVeil: the same wash as Veil, without softening what is behind it
 	revealedBy    widget.State
 	hasRevealed   bool
 
@@ -218,7 +223,7 @@ type rule struct {
 }
 
 func (r rule) animated() bool {
-	return r.hasWave || r.hasPulse || r.hasBlink || r.hasBreathe || r.hasFrame
+	return r.hasWave || r.hasPulse || r.hasBlink || r.hasSlide || r.hasBreathe || r.hasFrame
 }
 
 type stateKey struct {

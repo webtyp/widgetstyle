@@ -152,6 +152,7 @@ const (
 	ExtentHalf Extent = iota // 50dvh — leaves the page behind clearly readable
 	ExtentMost               // 70dvh — the default for a picker: long list, page still visible
 	ExtentFull               // 100dvh — the panel is the screen
+	ExtentNear               // 90dvh — a dialog: a margin of screen stays around it, so it never touches the edges
 )
 
 // Motion is the transition scale. Duration is owned by CSS;

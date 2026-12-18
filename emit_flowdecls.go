@@ -297,6 +297,13 @@ func blinkKeyframesCSS() string {
 		"}\n\n"
 }
 
+func slideKeyframesCSS() string {
+	return "@keyframes tw-slide {\n" +
+		"  0% { transform: translateX(-100%); }\n" +
+		"  100% { transform: translateX(250%); }\n" +
+		"}\n\n"
+}
+
 func breatheKeyframesCSS() string {
 	return "@keyframes tw-breathe {\n" +
 		"  0%, 100% { transform: scaleY(1); }\n" +

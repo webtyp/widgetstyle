@@ -55,7 +55,7 @@ func TestCappedGivesAScrollRegionSomewhereToOverflow(t *testing.T) {
 func TestCappedStepsAreDistinct(t *testing.T) {
 	w := testWidget{name: "picker", kind: widget.Combobox}
 	seen := make(map[string]widgetstyle.Extent)
-	for _, e := range []widgetstyle.Extent{widgetstyle.ExtentHalf, widgetstyle.ExtentMost, widgetstyle.ExtentFull} {
+	for _, e := range []widgetstyle.Extent{widgetstyle.ExtentHalf, widgetstyle.ExtentMost, widgetstyle.ExtentNear, widgetstyle.ExtentFull} {
 		s := widgetstyle.For(w).Part("panel", widgetstyle.Capped(e)).Stylesheet().String()
 		if prev, dup := seen[s]; dup {
 			t.Errorf("Extent %d and %d resolve to the same cap", prev, e)

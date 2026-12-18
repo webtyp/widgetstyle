@@ -219,3 +219,59 @@ func TestDeviceVeilRequiresBackdrop(t *testing.T) {
 		t.Errorf("expected validation error for On(Mobile, Veil()) without Backdrop()")
 	}
 }
+
+// SharpVeil is the wash without the blur: the page behind a popover sheet stays sharp so the control it came from is still
+// recognisable, while Veil (a dialog that takes over) keeps softening it.
+func TestSharpVeilWashesWithoutBlurAndVeilStillBlurs(t *testing.T) {
+	w := testWidget{name: "pop", kind: widget.Dialog}
+	scrim := widgetstyle.For(w).Part("wash", widgetstyle.Backdrop(widgetstyle.Viewport), widgetstyle.SharpVeil()).Stylesheet().String()
+	if !strings.Contains(scrim, "color-mix(") {
+		t.Errorf("SharpVeil must paint the wash, got:\n%s", scrim)
+	}
+	if strings.Contains(scrim, "backdrop-filter") {
+		t.Errorf("SharpVeil must never blur what is behind, got:\n%s", scrim)
+	}
+	veil := widgetstyle.For(w).Part("wash", widgetstyle.Backdrop(widgetstyle.Viewport), widgetstyle.Veil()).Stylesheet().String()
+	if !strings.Contains(veil, "backdrop-filter: blur(") {
+		t.Errorf("Veil keeps its blur, got:\n%s", veil)
+	}
+}
+
+func TestSharpVeilWithoutBackdropIsRejected(t *testing.T) {
+	w := testWidget{name: "pop", kind: widget.Dialog}
+	if err := widgetstyle.For(w).Part("wash", widgetstyle.SharpVeil()).Validate(); err == nil {
+		t.Error("SharpVeil without Backdrop must be rejected like Veil")
+	}
+}
+
+// BottomSheet rests on the bottom edge, full width, parked below the screen until revealed.
+func TestBottomSheetRestsOnTheBlockEndEdge(t *testing.T) {
+	w := testWidget{name: "pop", kind: widget.Dialog}
+	s := widgetstyle.For(w).
+		Part("sheet", widgetstyle.BottomSheet(widgetstyle.MotionBase), widgetstyle.RevealedBy(widget.Open)).
+		Stylesheet().String()
+	for _, want := range []string{"position: fixed;", "inset-block-end: 0;", "inset-inline: 0;", "width: 100%;", "translateY(100%)"} {
+		if !strings.Contains(s, want) {
+			t.Errorf("BottomSheet must emit %q, got:\n%s", want, s)
+		}
+	}
+	if strings.Contains(s, "inset-block: 0;") {
+		t.Errorf("BottomSheet is not full height, got:\n%s", s)
+	}
+}
+
+// Overlap makes the flyout cover its anchor instead of hanging under it; without a Flyout there is nothing to overlap.
+func TestOverlapStartsTheFlyoutAtTheTopOfItsAnchor(t *testing.T) {
+	w := testWidget{name: "pop", kind: widget.Disclosure}
+	under := widgetstyle.For(w).Part("panel", widgetstyle.Flyout(widgetstyle.SideStart)).Stylesheet().String()
+	if !strings.Contains(under, "inset-block-start: 100%;") {
+		t.Errorf("a flyout hangs under its anchor by default, got:\n%s", under)
+	}
+	over := widgetstyle.For(w).Part("panel", widgetstyle.Flyout(widgetstyle.SideStart), widgetstyle.Overlap()).Stylesheet().String()
+	if !strings.Contains(over, "inset-block-start: 0;") || strings.Contains(over, "inset-block-start: 100%;") {
+		t.Errorf("Overlap must start the flyout at the top of its anchor, got:\n%s", over)
+	}
+	if err := widgetstyle.For(w).Part("panel", widgetstyle.Overlap()).Validate(); err == nil {
+		t.Error("Overlap without Flyout must be rejected")
+	}
+}

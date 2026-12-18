@@ -167,6 +167,9 @@ func (r rule) Decls(layer widget.Layer) []string {
 	} else if r.hasBreathe {
 		decls = append(decls, "transform-box: fill-box;", "transform-origin: 50% 100%;")
 	}
+	if r.hasSlide {
+		decls = append(decls, "width: 40%;", "animation: tw-slide 1.4s ease-in-out infinite;")
+	}
 	if r.hasWave {
 		decls = append(decls, "animation: tw-wave 1s ease-in-out infinite;")
 	} else if r.hasPulse {
@@ -315,7 +318,7 @@ func (r rule) emitsNothing(layer widget.Layer) bool {
 	if len(r.Decls(layer)) > 0 {
 		return false
 	}
-	return !r.hasFlow && !r.fill && !r.fillAndGrow && !r.grow && !r.oneLine && !r.spanFull && !r.pushEnd && !r.scroll && !r.keepSize && !r.edgeToEdge && !r.hideOverflow && !r.skipOffscreen && !r.hasIcon && !r.controlBox && !r.controlBoxCompact && !r.hitArea && !r.iconCap && !r.iconCapCompact && !r.logoBox && !r.chipBox && !r.buttonBox && !r.visuallyHidden && !r.hasGlyph && !r.hasPadEdge && !r.hasChipSeat && !r.hasPadInline && !r.startContent && !r.shown && !r.hasRotate && !r.hasWave && !r.hasPulse && !r.hasPivot && !r.hasCapped && !r.hasDivider && !r.hasDividerBelow && !r.hasDividerBetween && !r.hasFloatMiddle && !r.hasPicker && !r.hasBlink && !r.hasBreathe && !r.hasFrame && !r.hasExpandOnHover
+	return !r.hasFlow && !r.fill && !r.fillAndGrow && !r.grow && !r.oneLine && !r.spanFull && !r.pushEnd && !r.scroll && !r.keepSize && !r.edgeToEdge && !r.hideOverflow && !r.skipOffscreen && !r.hasIcon && !r.controlBox && !r.controlBoxCompact && !r.hitArea && !r.iconCap && !r.iconCapCompact && !r.logoBox && !r.chipBox && !r.buttonBox && !r.visuallyHidden && !r.hasGlyph && !r.hasPadEdge && !r.hasChipSeat && !r.hasPadInline && !r.startContent && !r.textStart && !r.shown && !r.hasRotate && !r.hasWave && !r.hasPulse && !r.hasPivot && !r.hasCapped && !r.hasDivider && !r.hasDividerBelow && !r.hasDividerBetween && !r.hasFloatMiddle && !r.hasPicker && !r.hasBlink && !r.hasSlide && !r.hasBreathe && !r.hasFrame && !r.hasExpandOnHover
 }
 
 func formatRule(selectors []string, decls []string) string {

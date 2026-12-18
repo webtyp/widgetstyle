@@ -264,12 +264,12 @@ func TestMotionConflictsAreDiagnosed(t *testing.T) {
 		{
 			"Rotate and Wave",
 			[]widgetstyle.Option{widgetstyle.Rotate(widgetstyle.TurnQuarter), widgetstyle.Wave()},
-			"Rotate, Wave, Pulse, Blink and Breathe all set transform; use only one",
+			"Rotate, Wave, Pulse, Blink, Slide and Breathe all set transform; use only one",
 		},
 		{
 			"Wave and Pulse",
 			[]widgetstyle.Option{widgetstyle.Wave(), widgetstyle.Pulse()},
-			"Wave, Pulse, Blink, Breathe and Frame all set animation; use only one", // Note: Animation checked first
+			"Wave, Pulse, Blink, Slide, Breathe and Frame all set animation; use only one", // Note: Animation checked first
 		},
 		{
 			"Wave and Pivot",
@@ -284,17 +284,22 @@ func TestMotionConflictsAreDiagnosed(t *testing.T) {
 		{
 			"Wave and OnEdge",
 			[]widgetstyle.Option{widgetstyle.Wave(), widgetstyle.OnEdge(widgetstyle.EdgeTop, widgetstyle.SideStart, widgetstyle.SpaceNone, widgetstyle.SpaceNone)},
-			"Rotate/Wave/Pulse/Blink/Breathe cannot combine with OnEdge/Drawer/FloatMiddle — all own transform",
+			"Rotate/Wave/Pulse/Blink/Slide/Breathe cannot combine with OnEdge/Drawer/FloatMiddle — all own transform",
 		},
 		{
 			"Wave and Frame",
 			[]widgetstyle.Option{widgetstyle.Wave(), widgetstyle.Frame(0, 2, widgetstyle.CadenceFast)},
-			"Wave, Pulse, Blink, Breathe and Frame all set animation; use only one",
+			"Wave, Pulse, Blink, Slide, Breathe and Frame all set animation; use only one",
+		},
+		{
+			"Slide and Wave",
+			[]widgetstyle.Option{widgetstyle.Slide(), widgetstyle.Wave()},
+			"Wave, Pulse, Blink, Slide, Breathe and Frame all set animation; use only one",
 		},
 		{
 			"Blink and Rotate",
 			[]widgetstyle.Option{widgetstyle.Blink(), widgetstyle.Rotate(widgetstyle.TurnHalf)},
-			"Rotate, Wave, Pulse, Blink and Breathe all set transform; use only one",
+			"Rotate, Wave, Pulse, Blink, Slide and Breathe all set transform; use only one",
 		},
 		{
 			"Frame count range",

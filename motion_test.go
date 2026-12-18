@@ -119,6 +119,18 @@ func TestMotion_WavePulsePivot(t *testing.T) {
 	}
 }
 
+func TestMotion_SlideRunsAndStopsUnderReducedMotion(t *testing.T) {
+	w := testWidget{name: "busybar", kind: widget.Region}
+	cssOut := widgetstyle.For(w).Part("stripe", widgetstyle.Slide()).Stylesheet().String()
+
+	if strings.Count(cssOut, "@keyframes tw-slide {") != 1 || !strings.Contains(cssOut, "animation: tw-slide") {
+		t.Errorf("Slide must animate with one tw-slide keyframes, got:\n%s", cssOut)
+	}
+	if !strings.Contains(cssOut, "@media (prefers-reduced-motion: reduce) {\n.busybar__stripe {\n  animation: none;") {
+		t.Errorf("Slide must stop under reduced motion, got:\n%s", cssOut)
+	}
+}
+
 func TestMotion_BlinkBreatheFrame(t *testing.T) {
 	w := testWidget{name: "avatar", kind: widget.Region}
 	sheet := widgetstyle.For(w).

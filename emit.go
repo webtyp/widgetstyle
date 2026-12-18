@@ -52,7 +52,7 @@ func (s *Sheet) Stylesheet() *css.Stylesheet {
 	s.emitDevices(sb)
 	s.emitReducedMotion(sb, parts, autoRotateSels)
 
-	wave, pulse, blink, breathe, frameCounts := s.usedKeyframes()
+	wave, pulse, blink, slide, breathe, frameCounts := s.usedKeyframes()
 	if wave {
 		sb.WriteString(waveKeyframesCSS())
 	}
@@ -61,6 +61,9 @@ func (s *Sheet) Stylesheet() *css.Stylesheet {
 	}
 	if blink {
 		sb.WriteString(blinkKeyframesCSS())
+	}
+	if slide {
+		sb.WriteString(slideKeyframesCSS())
 	}
 	if breathe {
 		sb.WriteString(breatheKeyframesCSS())
@@ -95,7 +98,7 @@ func (s *Sheet) usesScrollCue() bool {
 	return false
 }
 
-func (s *Sheet) usedKeyframes() (wave, pulse, blink, breathe bool, frameCounts []int) {
+func (s *Sheet) usedKeyframes() (wave, pulse, blink, slide, breathe bool, frameCounts []int) {
 	var distinctCounts []int
 	check := func(r rule) {
 		if r.hasWave {
@@ -106,6 +109,9 @@ func (s *Sheet) usedKeyframes() (wave, pulse, blink, breathe bool, frameCounts [
 		}
 		if r.hasBlink {
 			blink = true
+		}
+		if r.hasSlide {
+			slide = true
 		}
 		if r.hasBreathe {
 			breathe = true
@@ -151,7 +157,7 @@ func (s *Sheet) usedKeyframes() (wave, pulse, blink, breathe bool, frameCounts [
 	if len(distinctCounts) > 1 {
 		sort.Ints(distinctCounts)
 	}
-	return wave, pulse, blink, breathe, distinctCounts
+	return wave, pulse, blink, slide, breathe, distinctCounts
 }
 
 // sortedParts is the deterministic part order every section iterates in: the

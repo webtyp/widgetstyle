@@ -44,19 +44,24 @@ func (r rule) placementDecls(layer widget.Layer) []string {
 		// A wash alone still lets the page behind compete for attention.
 		// Softening it is what makes the thing on top read as the only thing in
 		// focus. -webkit- first: Safari has never unprefixed this.
-		decls = append(decls, "-webkit-backdrop-filter: blur("+css.VeilBlur.Var()+");")
-		decls = append(decls, "backdrop-filter: blur("+css.VeilBlur.Var()+");")
+		if !r.veilNoBlur {
+			decls = append(decls, "-webkit-backdrop-filter: blur("+css.VeilBlur.Var()+");")
+			decls = append(decls, "backdrop-filter: blur("+css.VeilBlur.Var()+");")
+		}
 	}
 
 	if r.hasDrawer {
 		decls = append(decls, "position: fixed;")
-		decls = append(decls, "inset-block: 0;")
 		off := "translateX(100%)" // SideEnd parks off the inline-end edge
-		if r.drawerSide == SideStart {
-			decls = append(decls, "inset-inline-start: 0;")
+		switch {
+		case r.drawerBottom:
+			decls = append(decls, "inset-inline: 0;", "inset-block-start: auto;", "inset-block-end: 0;")
+			off = "translateY(100%)"
+		case r.drawerSide == SideStart:
+			decls = append(decls, "inset-block: 0;", "inset-inline-start: 0;")
 			off = "translateX(-100%)"
-		} else {
-			decls = append(decls, "inset-inline-end: 0;")
+		default:
+			decls = append(decls, "inset-block: 0;", "inset-inline-end: 0;")
 		}
 		decls = append(decls, "width: "+sizeValue(r.drawerSize)+";")
 		if z := stackingFor(r, layer); z != "" {
@@ -201,6 +206,10 @@ func (r rule) placementDecls(layer widget.Layer) []string {
 		decls = append(decls, "justify-content: flex-start;")
 	}
 
+	if r.textStart {
+		decls = append(decls, "text-align: start;")
+	}
+
 	if r.hasAnchor {
 		decls = append(decls, "position: relative;")
 	}
@@ -340,7 +349,11 @@ func (r rule) placementDecls(layer widget.Layer) []string {
 
 	if r.hasFlyout {
 		decls = append(decls, "position: absolute;")
-		decls = append(decls, "inset-block-start: 100%;", "inset-block-end: auto;")
+		if r.flyoutOver {
+			decls = append(decls, "inset-block-start: 0;", "inset-block-end: auto;")
+		} else {
+			decls = append(decls, "inset-block-start: 100%;", "inset-block-end: auto;")
+		}
 		if r.flyoutSide == SideStart {
 			decls = append(decls, "inset-inline-start: 0;", "inset-inline-end: auto;")
 		} else {

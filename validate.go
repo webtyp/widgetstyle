@@ -47,6 +47,15 @@ func (s *Sheet) validateParts(errs []error) []error {
 			errs = append(errs, fmt.Errf("sheet %s: part %q: Veil() requires Backdrop()", string(s.widget.WidgetName()), string(p)))
 		}
 	}
+	checkOverlap := func(p widget.Part, r rule) {
+		if r.flyoutOver && !r.hasFlyout {
+			errs = append(errs, fmt.Errf("sheet %s: part %q: Overlap() requires Flyout()", string(s.widget.WidgetName()), string(p)))
+		}
+	}
+	checkOverlap("", s.rootRule)
+	for p, pr := range s.partRules {
+		checkOverlap(p, pr)
+	}
 	checkVeil("", s.rootRule)
 	for p, pr := range s.partRules {
 		checkVeil(p, pr)

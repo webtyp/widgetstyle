@@ -28,6 +28,16 @@ func Veil() Option {
 	}
 }
 
+// SharpVeil is Veil without the blur: the same translucent wash, the page behind stays sharp. Use it where the thing on top
+// comes from a control the person must still see (a popover sheet on a phone); Veil is for a dialog that takes over.
+// Like Veil it only makes sense alongside Backdrop.
+func SharpVeil() Option {
+	return func(r *rule) {
+		r.hasVeil = true
+		r.veilNoBlur = true
+	}
+}
+
 // Foreground lifts the element above its own widget's Parent-scoped chrome
 // without taking it out of the flow. It is the counterpart of Backdrop(Parent):
 // a backdrop is pinned at the local stacking level (z-index 1, see
@@ -83,6 +93,15 @@ func Flyout(side Side) Option {
 	return func(r *rule) {
 		r.hasFlyout = true
 		r.flyoutSide = side
+	}
+}
+
+// Overlap makes a Flyout start at the TOP edge of its anchor instead of under it, so it covers the control it came from:
+// the panel reads as that control opened up (a link that expands into its list), and the origin is never in doubt. Requires
+// Flyout() on the same rule. The anchor should be the control's own row, not a taller box, or the panel covers more than the control.
+func Overlap() Option {
+	return func(r *rule) {
+		r.flyoutOver = true
 	}
 }
 
@@ -230,6 +249,19 @@ func Drawer(side Side, size Size, m Motion) Option {
 		r.hasDrawer = true
 		r.drawerSide = side
 		r.drawerSize = size
+		r.drawerMotion = m
+	}
+}
+
+// BottomSheet rests the element on the block-end (bottom) edge of the viewport, full inline size, at the widget kind's stacking
+// layer: the phone form of a popover. m is the slide motion, exactly like Drawer(m): parked below the screen and brought in
+// by RevealedBy(widget.Open). Pair it with Capped so a tall body scrolls instead of leaving the screen, and with a sibling
+// Backdrop(Viewport)+SharpVeil() for the page behind. BottomSheet sets the width: do NOT also pass Width().
+func BottomSheet(m Motion) Option {
+	return func(r *rule) {
+		r.hasDrawer = true
+		r.drawerBottom = true
+		r.drawerSize = Full
 		r.drawerMotion = m
 	}
 }

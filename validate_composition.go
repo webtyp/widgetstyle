@@ -28,9 +28,9 @@ func (s *Sheet) validateComposition(errs []error) []error {
 		if n > 1 {
 			errs = append(errs, fmt.Errf("sheet %s: part %q: Anchor/Docked/OnEdge/Flyout/Backdrop/Drawer/EdgeStrip/FloatMiddle/VisuallyHidden all set position; use one", string(s.widget.WidgetName()), string(p)))
 		}
-		hasTransform := r.hasRotate || r.hasWave || r.hasPulse || r.hasBlink || r.hasBreathe
+		hasTransform := r.hasRotate || r.hasWave || r.hasPulse || r.hasBlink || r.hasSlide || r.hasBreathe
 		if hasTransform && (r.hasOnEdge || r.hasDrawer || r.hasFloatMiddle) {
-			errs = append(errs, fmt.Errf("sheet %s: part %q: Rotate/Wave/Pulse/Blink/Breathe cannot combine with OnEdge/Drawer/FloatMiddle — all own transform", string(s.widget.WidgetName()), string(p)))
+			errs = append(errs, fmt.Errf("sheet %s: part %q: Rotate/Wave/Pulse/Blink/Slide/Breathe cannot combine with OnEdge/Drawer/FloatMiddle — all own transform", string(s.widget.WidgetName()), string(p)))
 		}
 
 		animations := 0
@@ -41,6 +41,9 @@ func (s *Sheet) validateComposition(errs []error) []error {
 			animations++
 		}
 		if r.hasBlink {
+			animations++
+		}
+		if r.hasSlide {
 			animations++
 		}
 		if r.hasBreathe {
@@ -69,7 +72,7 @@ func (s *Sheet) validateComposition(errs []error) []error {
 		}
 
 		if animations > 1 {
-			errs = append(errs, fmt.Errf("sheet %s: part %q: Wave, Pulse, Blink, Breathe and Frame all set animation; use only one", string(s.widget.WidgetName()), string(p)))
+			errs = append(errs, fmt.Errf("sheet %s: part %q: Wave, Pulse, Blink, Slide, Breathe and Frame all set animation; use only one", string(s.widget.WidgetName()), string(p)))
 		}
 
 		transforms := 0
@@ -85,11 +88,14 @@ func (s *Sheet) validateComposition(errs []error) []error {
 		if r.hasBlink {
 			transforms++
 		}
+		if r.hasSlide {
+			transforms++
+		}
 		if r.hasBreathe {
 			transforms++
 		}
 		if transforms > 1 {
-			errs = append(errs, fmt.Errf("sheet %s: part %q: Rotate, Wave, Pulse, Blink and Breathe all set transform; use only one", string(s.widget.WidgetName()), string(p)))
+			errs = append(errs, fmt.Errf("sheet %s: part %q: Rotate, Wave, Pulse, Blink, Slide and Breathe all set transform; use only one", string(s.widget.WidgetName()), string(p)))
 		}
 
 		origins := 0
