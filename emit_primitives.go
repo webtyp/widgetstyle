@@ -22,7 +22,7 @@ func (s *Sheet) emitPrimitives(sb *fmt.Conv, parts []widget.Part) (autoRotateSel
 	var twoCardStripInfos []twoCardStripInfo
 	var slideDeckInfos []slideDeckInfo
 
-	var oneLineSel []string
+	var oneLineSel, truncateSel []string
 	var scrollCueSel, fillSel, fillAndGrowSel, growSel, pushEndSel, scrollSel, keepSizeSel, edgeToEdgeSel, hideOverflowSel, skipOffscreenSel []string
 	var iconCapSel []string
 	var dividerStartSel, dividerEndSel, dividerBelowSel, dividerBetweenSel []string
@@ -85,6 +85,9 @@ func (s *Sheet) emitPrimitives(sb *fmt.Conv, parts []widget.Part) (autoRotateSel
 		}
 		if r.oneLine {
 			oneLineSel = append(oneLineSel, sel)
+		}
+		if r.truncate {
+			truncateSel = append(truncateSel, sel)
 		}
 		if r.pushEnd {
 			pushEndSel = append(pushEndSel, sel)
@@ -303,6 +306,12 @@ func (s *Sheet) emitPrimitives(sb *fmt.Conv, parts []widget.Part) (autoRotateSel
 	})
 	emitPrimitive(oneLineSel, []string{
 		"flex-wrap: nowrap;",
+	})
+	emitPrimitive(truncateSel, []string{
+		"min-width: 0;",
+		"overflow: hidden;",
+		"text-overflow: ellipsis;",
+		"white-space: nowrap;",
 	})
 	emitPrimitive(pushEndSel, []string{
 		"margin-inline-start: auto;",

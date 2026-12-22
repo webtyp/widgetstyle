@@ -170,6 +170,7 @@ type rule struct {
 	fillAndGrow   bool
 	grow          bool
 	oneLine       bool
+	truncate      bool
 	spanFull      bool
 	pushEnd       bool
 	scroll        bool

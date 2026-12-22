@@ -86,6 +86,17 @@ func OneLine() Option {
 	}
 }
 
+// Truncate cuts a part's text to ONE line and ends it with «…» when it does not fit, so a long name never grows its row:
+// every row of a list keeps the same height. The part shrinks (min-width 0) and clips; the full text stays reachable
+// through the element's title attribute, which the caller sets.
+//
+//	Part(PartName, style.Truncate())
+func Truncate() Option {
+	return func(r *rule) {
+		r.truncate = true
+	}
+}
+
 // PushEnd sends the part to the trailing edge of its line. It is the companion
 // of Grow(): Grow() absorbs the free space so the items after it are pushed
 // out, PushEnd() moves the free space in front of a single item — the only way
