@@ -15,11 +15,11 @@ import (
 // deterministic regardless of map iteration order.
 func (s *Sheet) emitReducedMotion(sb *fmt.Conv, parts []widget.Part, autoRotateSels []string) {
 	var motionSel []string
-	if s.rootRule.hasMotion {
+	if s.rootRule.hasMotion || s.rootRule.hasSurfaceMotion {
 		motionSel = append(motionSel, selectorOf(s.widget.WidgetName(), ""))
 	}
 	for _, p := range parts {
-		if s.partRules[p].hasMotion {
+		if s.partRules[p].hasMotion || s.partRules[p].hasSurfaceMotion {
 			motionSel = append(motionSel, selectorOf(s.widget.WidgetName(), p))
 		}
 	}

@@ -129,6 +129,9 @@ func (r rule) Decls(layer widget.Layer) []string {
 	}
 	if r.hasTextSize {
 		decls = append(decls, "font-size: "+textSizeVar(r.textSize)+";")
+		if r.textSize == TextHero {
+			decls = append(decls, "line-height: 1.05;", "letter-spacing: -0.03em;")
+		}
 	}
 	if r.hasWeight {
 		decls = append(decls, "font-weight: "+weightVar(r.weight)+";")
@@ -141,6 +144,28 @@ func (r rule) Decls(layer widget.Layer) []string {
 		}
 	}
 
+	if r.hasSurfaceMotion {
+		d := css.DurationBase.Var() + " " + css.EaseOut.Var()
+		decls = append(decls, "transition: transform "+d+", box-shadow "+d+", border-color "+d+";")
+	}
+	if r.hasLift {
+		decls = append(decls, "transform: translateY(calc(-1 * "+css.Space1.Var()+"));")
+	}
+	if r.hasZoom {
+		decls = append(decls, "transform: scale(1.04);")
+	}
+	if r.hasAppear {
+		decls = append(decls, appearOnScrollDecls()...)
+	}
+	if r.hasParallax {
+		decls = append(decls, parallaxOnScrollDecls()...)
+	}
+	if r.stickyGlass {
+		decls = append(decls, stickyGlassDecls()...)
+		if z := stackingFor(r, layer); z != "" {
+			decls = append(decls, z)
+		}
+	}
 	if r.hasRotate {
 		decls = append(decls, "transform: rotate("+turnValue(r.rotate)+");")
 	}
@@ -318,7 +343,7 @@ func (r rule) emitsNothing(layer widget.Layer) bool {
 	if len(r.Decls(layer)) > 0 {
 		return false
 	}
-	return !r.hasFlow && !r.fill && !r.fillAndGrow && !r.grow && !r.oneLine && !r.truncate && !r.spanFull && !r.pushEnd && !r.scroll && !r.keepSize && !r.edgeToEdge && !r.hideOverflow && !r.skipOffscreen && !r.hasIcon && !r.controlBox && !r.controlBoxCompact && !r.hitArea && !r.iconCap && !r.iconCapCompact && !r.logoBox && !r.chipBox && !r.buttonBox && !r.visuallyHidden && !r.hasGlyph && !r.hasPadEdge && !r.hasChipSeat && !r.hasPadInline && !r.startContent && !r.textStart && !r.shown && !r.hasRotate && !r.hasWave && !r.hasPulse && !r.hasPivot && !r.hasCapped && !r.hasDivider && !r.hasDividerBelow && !r.hasDividerBetween && !r.hasFloatMiddle && !r.hasPicker && !r.hasBlink && !r.hasSlide && !r.hasBreathe && !r.hasFrame && !r.hasExpandOnHover
+	return !r.hasFlow && !r.fill && !r.fillAndGrow && !r.grow && !r.oneLine && !r.truncate && !r.spanFull && !r.pushEnd && !r.scroll && !r.keepSize && !r.edgeToEdge && !r.hideOverflow && !r.skipOffscreen && !r.hasIcon && !r.controlBox && !r.controlBoxCompact && !r.hitArea && !r.iconCap && !r.iconCapCompact && !r.logoBox && !r.chipBox && !r.buttonBox && !r.visuallyHidden && !r.hasGlyph && !r.hasPadEdge && !r.hasChipSeat && !r.hasPadInline && !r.startContent && !r.textStart && !r.textCenter && !r.shown && !r.hasRotate && !r.hasWave && !r.hasPulse && !r.hasPivot && !r.hasCapped && !r.hasDivider && !r.hasDividerBelow && !r.hasDividerBetween && !r.hasFloatMiddle && !r.hasPicker && !r.hasBlink && !r.hasSlide && !r.hasBreathe && !r.hasFrame && !r.hasExpandOnHover
 }
 
 func formatRule(selectors []string, decls []string) string {

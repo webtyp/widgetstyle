@@ -179,6 +179,67 @@ func Animate(m Motion) Option {
 	}
 }
 
+// SurfaceMotion transitions explicit transform, box-shadow and border-color properties (never transition: all)
+// using DurationBase and EaseOut, and automatically silences under prefers-reduced-motion.
+func SurfaceMotion() Option {
+	return func(r *rule) {
+		r.hasSurfaceMotion = true
+	}
+}
+
+// Lift raises a part slightly upward on the block axis (`translateY(-var(--space-1))`) for hover/focus cues.
+func Lift() Option {
+	return func(r *rule) {
+		r.hasLift = true
+	}
+}
+
+// Zoom scales media slightly (`scale(1.04)`) inside an overflow-clipped card header on hover/focus cues.
+func Zoom() Option {
+	return func(r *rule) {
+		r.hasZoom = true
+	}
+}
+
+// AppearOnScroll fades the element in and rises it by one --space-6 step as it
+// enters the scrollport, driven by the scroll position itself
+// (`animation-timeline: view()`), with no JavaScript. It animates the
+// individual `translate` property, never `transform`, so Lift()/Zoom() hover
+// cues on the same element keep working after it has arrived. Where the browser
+// has no scroll-driven animations the animation lasts 0s with `fill: both`, so
+// the element simply shows in its final state. Silenced under
+// prefers-reduced-motion. Use it on blocks of a public page (a section title,
+// a card, a story block), never on app chrome.
+func AppearOnScroll() Option {
+	return func(r *rule) {
+		r.hasAppear = true
+	}
+}
+
+// ParallaxOnScroll makes a background layer drift down at a fraction of the
+// scroll speed while its box leaves the top of the scrollport — the hero photo
+// stays behind as the page moves on. The parent must clip (HideOverflow()); the
+// drift only happens in the `exit` range, when the uncovered strip is already
+// above the visible area. Same fallback and reduced-motion rule as
+// AppearOnScroll.
+func ParallaxOnScroll() Option {
+	return func(r *rule) {
+		r.hasParallax = true
+	}
+}
+
+// StickyGlass pins the element to the top of its scroll container
+// (`position: sticky`, z-index --z-sticky) over a translucent page surface that
+// blurs what scrolls under it (--veil-blur). It owns background, colour and
+// position: Validate() rejects it alongside As() or any other positioning
+// option. Apply it to the band that is a direct child of the tall page column —
+// a sticky element only sticks inside its own parent.
+func StickyGlass() Option {
+	return func(r *rule) {
+		r.stickyGlass = true
+	}
+}
+
 // Rotate turns the element by a fixed quarter-turn step. Pair it with a state
 // rule — When()/WhenWithin() — so the rotation IS the state, and with
 // Animate() on the base rule so the turn is a transition instead of a jump.

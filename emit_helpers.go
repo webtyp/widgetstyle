@@ -100,8 +100,21 @@ func layerVar(l widget.Layer) string {
 // level (1), so DOM order decides among equals and no overlay is outranked.
 const foregroundStacking = "z-index: 1;"
 
+// autoRotateStacking defines the three local stacking slots inside an isolated
+// AutoRotate() container so the outgoing slide fades out over the incoming one
+// with zero empty gap between slots.
+const (
+	autoRotateIdleStack    = "z-index: 1;"
+	autoRotateActiveStack  = "z-index: 2;"
+	autoRotateFadeOutStack = "z-index: 3;"
+)
+
 func stackingFor(r rule, layer widget.Layer) string {
 	switch {
+	case r.stickyGlass:
+		// A pinned page band: above the content it scrolls over, below every
+		// overlay (dropdowns, dialogs) that may open from inside it.
+		return "z-index: " + css.ZSticky.Var() + ";"
 	case r.hasExpandOnHover:
 		// A rail is the screen's fixed structure, not an overlay: on the
 		// overlay layer it tied with any Flyout of the same Kind and, later in

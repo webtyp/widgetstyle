@@ -18,7 +18,10 @@ func FillAndGrow() Option {
 	}
 }
 
-// Scroll overflows internally instead of growing. Implies Fill().
+// Scroll overflows internally instead of growing. Implies Fill(). The edge that still has content beyond it fades
+// out — the one way every list in the framework says «there is more» — and the fade disappears at the very top and
+// very bottom of the scroll, and when nothing overflows. CSS only (a scroll-driven animation feeds the mask); a
+// browser without scroll-driven animations just scrolls, with no fade.
 func Scroll() Option {
 	return func(r *rule) {
 		r.scroll = true
@@ -45,22 +48,6 @@ func ScrollGutter(s Space) Option {
 	return func(r *rule) {
 		r.hasScrollGutter = true
 		r.scrollGutter = s
-	}
-}
-
-// ScrollCue tells the reader a Scroll() region holds more than it shows: the
-// edge that still has content beyond it fades out, and the fade disappears at
-// the very top and very bottom of the scroll. Without it a clipped list ends
-// mid-row and looks complete.
-//
-// CSS only: a scroll-driven animation (animation-timeline: scroll(self)) feeds
-// two registered lengths to a mask. A browser without scroll-driven animations
-// leaves both at 0px, so the region simply scrolls with no fade — nothing
-// breaks. Meaningful only on a Scroll() part; the sheet fails to build
-// otherwise.
-func ScrollCue() Option {
-	return func(r *rule) {
-		r.scrollCue = true
 	}
 }
 
@@ -222,6 +209,14 @@ func StartContent() Option {
 func TextStart() Option {
 	return func(r *rule) {
 		r.textStart = true
+	}
+}
+
+// TextCenter centers the element's text lines. It is the counterpart of
+// TextStart(), aligning inline text without altering flex direction.
+func TextCenter() Option {
+	return func(r *rule) {
+		r.textCenter = true
 	}
 }
 

@@ -163,6 +163,7 @@ func autoRotateStripDecls() []string {
 	return []string{
 		"position: relative;",
 		"overflow: hidden;",
+		"isolation: isolate;",
 	}
 }
 
@@ -207,15 +208,15 @@ func autoRotateDelayDecls(slot int) []string {
 }
 
 // autoRotateKeyframesCSS is the shared crossfade shape every layer plays out
-// on its own staggered clock: fully visible for the first chunk of its slot,
-// a short fade, then hidden for the rest of the cycle until its next turn.
-// The 12%/16% breakpoints are fixed because autoRotateCycleSeconds is fixed
-// — see AutoRotateLayers' doc comment for why this package cannot compute
-// them from a real image count.
+// on its own staggered clock: fully visible for its entire 1/6 slot (0..16.67%),
+// then lifted above the incoming next slide to fade out smoothly over 1s
+// (16.67%..20%) so the banner never dips to a blank background between slides.
 func autoRotateKeyframesCSS() string {
 	return "@keyframes " + autoRotateKeyframesName + " {\n" +
-		"  0%, 12% { opacity: 1; }\n" +
-		"  16%, 100% { opacity: 0; }\n" +
+		"  0%, 16.66% { opacity: 1; " + autoRotateActiveStack + " }\n" +
+		"  16.67% { opacity: 1; " + autoRotateFadeOutStack + " }\n" +
+		"  20% { opacity: 0; " + autoRotateFadeOutStack + " }\n" +
+		"  20.01%, 100% { opacity: 0; " + autoRotateIdleStack + " }\n" +
 		"}\n\n"
 }
 

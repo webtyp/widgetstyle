@@ -137,7 +137,7 @@ func sizeValue(s Size) string {
 	case Content:
 		return "max-content"
 	case Readable:
-		return css.MaxWReadable.Var()
+		return "min(100%, " + css.MaxWReadable.Var() + ")"
 	case Compact:
 		// A stack of controls is not prose: Readable's 65ch is the measure a
 		// LINE of text wants, and a login card or a settings pane sized to it
@@ -189,6 +189,8 @@ func textSizeVar(ts TextSize) string {
 		return css.TextXl.Var()
 	case Text2xl:
 		return css.Text2xl.Var()
+	case TextHero:
+		return css.TextHero.Var()
 	case TextDisplay:
 		return css.TextDisplay.Var()
 	default:

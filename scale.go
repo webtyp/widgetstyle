@@ -35,6 +35,7 @@ const (
 	TextLg
 	TextXl
 	Text2xl
+	TextHero    // architectural above-the-fold hero display headline on public websites
 	TextDisplay // a figure read from a few metres away: a counter beside a machine
 )
 

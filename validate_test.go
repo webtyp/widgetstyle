@@ -269,7 +269,7 @@ func TestMotionConflictsAreDiagnosed(t *testing.T) {
 		{
 			"Wave and Pulse",
 			[]widgetstyle.Option{widgetstyle.Wave(), widgetstyle.Pulse()},
-			"Wave, Pulse, Blink, Slide, Breathe and Frame all set animation; use only one", // Note: Animation checked first
+			"Wave, Pulse, Blink, Slide, Breathe, Frame, AppearOnScroll and ParallaxOnScroll all set animation; use only one", // Note: Animation checked first
 		},
 		{
 			"Wave and Pivot",
@@ -289,12 +289,12 @@ func TestMotionConflictsAreDiagnosed(t *testing.T) {
 		{
 			"Wave and Frame",
 			[]widgetstyle.Option{widgetstyle.Wave(), widgetstyle.Frame(0, 2, widgetstyle.CadenceFast)},
-			"Wave, Pulse, Blink, Slide, Breathe and Frame all set animation; use only one",
+			"Wave, Pulse, Blink, Slide, Breathe, Frame, AppearOnScroll and ParallaxOnScroll all set animation; use only one",
 		},
 		{
 			"Slide and Wave",
 			[]widgetstyle.Option{widgetstyle.Slide(), widgetstyle.Wave()},
-			"Wave, Pulse, Blink, Slide, Breathe and Frame all set animation; use only one",
+			"Wave, Pulse, Blink, Slide, Breathe, Frame, AppearOnScroll and ParallaxOnScroll all set animation; use only one",
 		},
 		{
 			"Blink and Rotate",

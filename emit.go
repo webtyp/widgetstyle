@@ -74,13 +74,21 @@ func (s *Sheet) Stylesheet() *css.Stylesheet {
 	if s.usesScrollCue() {
 		sb.WriteString(scrollCueKeyframesCSS())
 	}
+	appear, parallax := s.usedScrollMotion()
+	if appear {
+		sb.WriteString(appearKeyframesCSS())
+	}
+	if parallax {
+		sb.WriteString(s.parallaxTimelineCSS())
+		sb.WriteString(parallaxKeyframesCSS())
+	}
 
 	return css.NewStylesheet(css.Raw(sb.GetString(fmt.BuffOut)))
 }
 
 func (s *Sheet) usesScrollCue() bool {
 	needs := func(r rule) bool {
-		return r.scrollCue || (r.hasFlow && r.flowType == flowScrollRow && r.pagesInView == 0)
+		return r.scroll || (r.hasFlow && r.flowType == flowScrollRow && r.pagesInView == 0)
 	}
 	if needs(s.rootRule) {
 		return true

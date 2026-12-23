@@ -16,17 +16,14 @@ func (s *Sheet) validateComposition(errs []error) []error {
 	// Docked()/Flyout() is the easy mistake: both of those are already
 	// containing blocks, so the Anchor is redundant as well as destructive.
 	checkPosition := func(p widget.Part, r rule) {
-		if r.scrollCue && !r.scroll {
-			errs = append(errs, fmt.Errf("sheet %s: part %q: ScrollCue() only means something on a Scroll() part", string(s.widget.WidgetName()), string(p)))
-		}
 		n := 0
-		for _, on := range []bool{r.hasAnchor, r.hasDocked, r.hasOnEdge, r.hasFlyout, r.hasBackdrop, r.hasDrawer, r.hasEdgeStrip, r.hasFloatMiddle, r.visuallyHidden} {
+		for _, on := range []bool{r.hasAnchor, r.hasDocked, r.hasOnEdge, r.hasFlyout, r.hasBackdrop, r.hasDrawer, r.hasEdgeStrip, r.hasFloatMiddle, r.visuallyHidden, r.stickyGlass} {
 			if on {
 				n++
 			}
 		}
 		if n > 1 {
-			errs = append(errs, fmt.Errf("sheet %s: part %q: Anchor/Docked/OnEdge/Flyout/Backdrop/Drawer/EdgeStrip/FloatMiddle/VisuallyHidden all set position; use one", string(s.widget.WidgetName()), string(p)))
+			errs = append(errs, fmt.Errf("sheet %s: part %q: Anchor/Docked/OnEdge/Flyout/Backdrop/Drawer/EdgeStrip/FloatMiddle/VisuallyHidden/StickyGlass all set position; use one", string(s.widget.WidgetName()), string(p)))
 		}
 		hasTransform := r.hasRotate || r.hasWave || r.hasPulse || r.hasBlink || r.hasSlide || r.hasBreathe
 		if hasTransform && (r.hasOnEdge || r.hasDrawer || r.hasFloatMiddle) {
@@ -48,6 +45,15 @@ func (s *Sheet) validateComposition(errs []error) []error {
 		}
 		if r.hasBreathe {
 			animations++
+		}
+		if r.hasAppear {
+			animations++
+		}
+		if r.hasParallax {
+			animations++
+		}
+		if r.stickyGlass && r.hasSurface {
+			errs = append(errs, fmt.Errf("sheet %s: part %q: StickyGlass already paints a translucent page surface; drop As()", string(s.widget.WidgetName()), string(p)))
 		}
 		if r.hasFrame {
 			animations++
@@ -72,7 +78,7 @@ func (s *Sheet) validateComposition(errs []error) []error {
 		}
 
 		if animations > 1 {
-			errs = append(errs, fmt.Errf("sheet %s: part %q: Wave, Pulse, Blink, Slide, Breathe and Frame all set animation; use only one", string(s.widget.WidgetName()), string(p)))
+			errs = append(errs, fmt.Errf("sheet %s: part %q: Wave, Pulse, Blink, Slide, Breathe, Frame, AppearOnScroll and ParallaxOnScroll all set animation; use only one", string(s.widget.WidgetName()), string(p)))
 		}
 
 		transforms := 0

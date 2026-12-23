@@ -50,6 +50,14 @@ func (r rule) placementDecls(layer widget.Layer) []string {
 		}
 	}
 
+	if r.hasHorizonVeil {
+		decls = append(decls,
+			"background-image: linear-gradient(180deg, rgba(13, 17, 23, 0.14) 0%, rgba(13, 17, 23, 0.48) 54%, rgba(13, 17, 23, 0.86) 100%);",
+			"color: "+css.ColorOnPrimary.Var()+";",
+			"-webkit-text-fill-color: "+css.ColorOnPrimary.Var()+";",
+		)
+	}
+
 	if r.hasDrawer {
 		decls = append(decls, "position: fixed;")
 		off := "translateX(100%)" // SideEnd parks off the inline-end edge
@@ -85,6 +93,10 @@ func (r rule) placementDecls(layer widget.Layer) []string {
 	if r.hasGlyph {
 		decls = append(decls, "color: "+glyphColor(r.glyph).LightValue()+";")
 		decls = append(decls, "color: "+glyphColor(r.glyph).EnhancedVar()+";")
+		// A surface above emits -webkit-text-fill-color (emit_surface.go), which beats color and is inherited:
+		// without its own fill a Glyph paints in the surface's ink (a red holiday came out black in calendarslider).
+		decls = append(decls, "-webkit-text-fill-color: "+glyphColor(r.glyph).LightValue()+";")
+		decls = append(decls, "-webkit-text-fill-color: "+glyphColor(r.glyph).EnhancedVar()+";")
 		decls = append(decls, "fill: currentColor;")
 	}
 
@@ -208,6 +220,10 @@ func (r rule) placementDecls(layer widget.Layer) []string {
 
 	if r.textStart {
 		decls = append(decls, "text-align: start;")
+	}
+
+	if r.textCenter {
+		decls = append(decls, "text-align: center;")
 	}
 
 	if r.hasAnchor {

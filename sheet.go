@@ -52,6 +52,7 @@ type rule struct {
 	centerContent     bool
 	startContent      bool
 	textStart         bool
+	textCenter        bool
 	controlBox        bool
 	controlBoxCompact bool
 	hitArea           bool
@@ -108,9 +109,16 @@ type rule struct {
 	floatingChromeSize IconSize
 	floatingChromeGap  Space
 
-	hasAnchor  bool
-	foreground bool
-	hasFlyout  bool
+	hasAnchor        bool
+	foreground       bool
+	hasHorizonVeil   bool
+	hasSurfaceMotion bool
+	hasLift          bool
+	hasZoom          bool
+	hasAppear        bool // AppearOnScroll: fades and rises in as it enters the scrollport
+	hasParallax      bool // ParallaxOnScroll: drifts slower than the page while its box leaves the top
+	stickyGlass      bool // StickyGlass: pinned to the top of the scrollport over a translucent blurred surface
+	hasFlyout        bool
 	flyoutSide Side
 	flyoutOver bool // Overlap: the flyout starts at the top of its anchor, covering it, instead of under it
 
@@ -181,7 +189,6 @@ type rule struct {
 	skipOffscreen bool
 
 	hasScrollGutter bool
-	scrollCue       bool
 	scrollGutter    Space
 
 	hasTextSize bool
@@ -224,7 +231,7 @@ type rule struct {
 }
 
 func (r rule) animated() bool {
-	return r.hasWave || r.hasPulse || r.hasBlink || r.hasSlide || r.hasBreathe || r.hasFrame
+	return r.hasWave || r.hasPulse || r.hasBlink || r.hasSlide || r.hasBreathe || r.hasFrame || r.hasAppear || r.hasParallax
 }
 
 type stateKey struct {

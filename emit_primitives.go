@@ -92,10 +92,10 @@ func (s *Sheet) emitPrimitives(sb *fmt.Conv, parts []widget.Part) (autoRotateSel
 		if r.pushEnd {
 			pushEndSel = append(pushEndSel, sel)
 		}
-		if r.scrollCue {
-			scrollCueSel = append(scrollCueSel, sel)
-		}
 		if r.scroll {
+			// Every scroll region fades the edge that still has content beyond it: the one way a list says
+			// «there is more» (no fade at the very top or bottom, none when nothing overflows).
+			scrollCueSel = append(scrollCueSel, sel)
 			if r.hasScrollGutter {
 				scrollGutterInfos = append(scrollGutterInfos, scrollGutterInfo{sel: sel, gutter: r.scrollGutter})
 			} else {

@@ -34,3 +34,14 @@ func TestGlyph_AccentInversePaintsOnPrimary(t *testing.T) {
 		}
 	}
 }
+
+// A surface emits -webkit-text-fill-color, which beats color and is inherited: a red holiday (Glyph(Danger)) inside
+// the calendar's month sheet came out in the sheet's ink. Glyph must paint the fill too, or it loses to any surface above it.
+func TestGlyph_PaintsTheFillThatASurfaceAboveWouldInherit(t *testing.T) {
+	w := testWidget{name: "g", kind: widget.Region}
+	got := widgetstyle.For(w).Part("day", widgetstyle.Glyph(widgetstyle.Danger)).Stylesheet().String()
+	want := "-webkit-text-fill-color: " + css.ColorDanger.EnhancedVar() + ";"
+	if !strings.Contains(got, want) {
+		t.Errorf("Glyph(Danger): want %q so it wins over an inherited surface fill, got:\n%s", want, got)
+	}
+}

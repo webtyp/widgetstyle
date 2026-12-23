@@ -115,3 +115,23 @@ func TestAutoRotateRespectsReducedMotion(t *testing.T) {
 		t.Errorf("expected AutoRotate layers to disable their animation under reduced motion, got:\n%s", s)
 	}
 }
+
+func TestAutoRotateOverlapsCrossfadeWithoutBlankGap(t *testing.T) {
+	// Each slot holds 1/6 of the 30s cycle (16.67%). Fading out before 16.67%
+	// left a blank gap before the next slide started at 5s. Keeping the active
+	// slide at opacity 1 through 16.67% and fading it out over the incoming slide
+	// inside an isolated stacking context eliminates the gap.
+	w := testWidget{name: "w", kind: widget.Region}
+	s := widgetstyle.For(w).Part("x", widgetstyle.AutoRotate()).Stylesheet().String()
+
+	for _, want := range []string{
+		"isolation: isolate;",
+		"0%, 16.66% { opacity: 1;",
+		"16.67% { opacity: 1;",
+		"20% { opacity: 0;",
+	} {
+		if !strings.Contains(s, want) {
+			t.Errorf("expected seamless crossfade containing %q, got:\n%s", want, s)
+		}
+	}
+}

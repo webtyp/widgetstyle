@@ -38,6 +38,14 @@ func SharpVeil() Option {
 	}
 }
 
+// HorizonVeil paints a bottom-weighted dark photographic gradient scrim over a full-bleed hero banner and sets light
+// foreground ink, so oversized display typography reads directly over photography without an opaque modal box.
+func HorizonVeil() Option {
+	return func(r *rule) {
+		r.hasHorizonVeil = true
+	}
+}
+
 // Foreground lifts the element above its own widget's Parent-scoped chrome
 // without taking it out of the flow. It is the counterpart of Backdrop(Parent):
 // a backdrop is pinned at the local stacking level (z-index 1, see
