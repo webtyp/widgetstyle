@@ -161,7 +161,6 @@ func (s *Sheet) emitStates(sb *fmt.Conv, parts []widget.Part) (hoverCues []cueEm
 				kHover := cueKey{cue: widget.Hover, part: p}
 				if len(cueDecls[kHover]) == 0 {
 					cueDecls[kHover] = append(cueDecls[kHover],
-						"background-color: "+css.HoverStatic(base)+";",
 						"background-color: "+css.Hover(base)+";",
 					)
 					cueDecls[kHover] = append(cueDecls[kHover], subtleText...)
@@ -170,7 +169,6 @@ func (s *Sheet) emitStates(sb *fmt.Conv, parts []widget.Part) (hoverCues []cueEm
 				kFocus := cueKey{cue: widget.Focus, part: p}
 				if len(cueDecls[kFocus]) == 0 {
 					cueDecls[kFocus] = append(cueDecls[kFocus],
-						"background-color: "+css.FocusStatic(base)+";",
 						"background-color: "+css.Focus(base)+";",
 					)
 					cueDecls[kFocus] = append(cueDecls[kFocus], subtleText...)
@@ -179,7 +177,6 @@ func (s *Sheet) emitStates(sb *fmt.Conv, parts []widget.Part) (hoverCues []cueEm
 				kPress := cueKey{cue: widget.Press, part: p}
 				if len(cueDecls[kPress]) == 0 {
 					cueDecls[kPress] = append(cueDecls[kPress],
-						"background-color: "+css.PressStatic(base)+";",
 						"background-color: "+css.Press(base)+";",
 					)
 					cueDecls[kPress] = append(cueDecls[kPress], subtleText...)

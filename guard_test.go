@@ -167,6 +167,16 @@ func TestNoInventedValues(t *testing.T) {
 	} {
 		layoutVariables[tok.ImageVarName()] = true
 	}
+	// Every family's hover/focus/press property — css declares them in :root (see css.Hover); the family list is
+	// guarded by TestEveryFamilyHasDeclaredStates.
+	for _, tok := range []css.Token{
+		css.ColorBackground, css.ColorSurface, css.ColorPrimary, css.ColorAccent,
+		css.ColorSuccess, css.ColorDanger, css.ColorWarning,
+	} {
+		for _, ref := range []string{css.Hover(tok), css.Focus(tok), css.Press(tok)} {
+			layoutVariables[strings.TrimSuffix(strings.TrimPrefix(ref, "var("), ")")] = true
+		}
+	}
 
 	// Check there are no hardcoded hexadecimal colors or rgba except in fallbacks of var()
 	// or in a Safari-legacy static fallback (see below).
@@ -176,7 +186,7 @@ func TestNoInventedValues(t *testing.T) {
 	// ACCEPTED EXCEPTION — Safari-legacy static fallback (double declaration):
 	// every themed color is now emitted twice, static-literal first and
 	// light-dark()/color-mix()-enhanced second (see css.Token.LightValue,
-	// css.HoverStatic/FocusStatic/PressStatic/FadeStatic, and their call
+	// css.FadeStatic, and their call
 	// sites in emit.go/emit_decls.go/surface.go). A browser without
 	// light-dark()/color-mix() support drops the second declaration
 	// (invalid at parse time) and keeps the static first one — permanently
@@ -198,9 +208,6 @@ func TestNoInventedValues(t *testing.T) {
 	addIfHex(css.FadeStatic(css.ColorSurface, 0.4)) // Veil() backdrop wash
 	for _, tok := range cssTokens {
 		addIfHex(tok.LightValue())
-		addIfHex(css.HoverStatic(tok))
-		addIfHex(css.FocusStatic(tok))
-		addIfHex(css.PressStatic(tok))
 		// EnhancedVar()/NestedEnhanced() bake BOTH halves of a theme token
 		// as literals (e.g. light-dark(#F2F2F7,#161B22)) — see their doc
 		// comments in webtyp/css for why a var() reference can't be used
