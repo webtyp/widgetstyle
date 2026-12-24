@@ -300,7 +300,9 @@ func Sidebar(side Side, width RailWidth, gap Space) Option {
 	}
 }
 
-// SpanFull makes an element span across all columns of a grid container.
+// SpanFull makes an element take a whole line of its container: every column
+// of a grid, or a line of its own in a wrapping Row (a menu revealed under the
+// header's brand and button).
 func SpanFull() Option {
 	return func(r *rule) {
 		r.spanFull = true

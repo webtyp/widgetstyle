@@ -82,6 +82,7 @@ func (s *Sheet) Stylesheet() *css.Stylesheet {
 		sb.WriteString(s.parallaxTimelineCSS())
 		sb.WriteString(parallaxKeyframesCSS())
 	}
+	sb.WriteString(s.smoothScrollCSS())
 
 	return css.NewStylesheet(css.Raw(sb.GetString(fmt.BuffOut)))
 }

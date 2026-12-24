@@ -23,7 +23,7 @@ func (s *Sheet) emitPrimitives(sb *fmt.Conv, parts []widget.Part) (autoRotateSel
 	var slideDeckInfos []slideDeckInfo
 
 	var oneLineSel, truncateSel []string
-	var scrollCueSel, fillSel, fillAndGrowSel, growSel, pushEndSel, scrollSel, keepSizeSel, edgeToEdgeSel, hideOverflowSel, skipOffscreenSel []string
+	var scrollCueSel, fillSel, fillAndGrowSel, growSel, giveWaySel, pushEndSel, scrollSel, keepSizeSel, edgeToEdgeSel, hideOverflowSel, skipOffscreenSel []string
 	var iconCapSel []string
 	var dividerStartSel, dividerEndSel, dividerBelowSel, dividerBetweenSel []string
 
@@ -82,6 +82,9 @@ func (s *Sheet) emitPrimitives(sb *fmt.Conv, parts []widget.Part) (autoRotateSel
 		}
 		if r.grow {
 			growSel = append(growSel, sel)
+		}
+		if r.giveWay {
+			giveWaySel = append(giveWaySel, sel)
 		}
 		if r.oneLine {
 			oneLineSel = append(oneLineSel, sel)
@@ -302,6 +305,10 @@ func (s *Sheet) emitPrimitives(sb *fmt.Conv, parts []widget.Part) (autoRotateSel
 	emitPrimitive(fillAndGrowSel, fillAndGrowDecls)
 	emitPrimitive(growSel, []string{
 		"flex-grow: 1;",
+		"min-width: 0;",
+	})
+	emitPrimitive(giveWaySel, []string{
+		"flex: 1 1 0;",
 		"min-width: 0;",
 	})
 	emitPrimitive(oneLineSel, []string{

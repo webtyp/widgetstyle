@@ -105,7 +105,7 @@ func (r rule) Decls(layer widget.Layer) []string {
 		}
 	}
 	if r.spanFull {
-		decls = append(decls, "grid-column: 1 / -1;")
+		decls = append(decls, "grid-column: 1 / -1;", "flex-basis: 100%;")
 	}
 	// After hasSize, before the intrinsic boxes: a cap is the one sizing
 	// declaration that must survive whatever an inner Scroll() asks for, and
@@ -159,6 +159,16 @@ func (r rule) Decls(layer widget.Layer) []string {
 	}
 	if r.hasParallax {
 		decls = append(decls, parallaxOnScrollDecls()...)
+	}
+	if r.hasScrollClear {
+		clear := spaceLen(r.scrollClear[0])
+		for _, s := range r.scrollClear[1:] {
+			clear += " + " + spaceLen(s)
+		}
+		if len(r.scrollClear) > 1 {
+			clear = "calc(" + clear + ")"
+		}
+		decls = append(decls, "scroll-margin-top: "+clear+";")
 	}
 	if r.stickyGlass {
 		decls = append(decls, stickyGlassDecls()...)
@@ -272,6 +282,9 @@ func primitiveDecls(r rule) []string {
 	if r.grow {
 		decls = append(decls, "flex-grow: 1;", "min-width: 0;")
 	}
+	if r.giveWay {
+		decls = append(decls, "flex: 1 1 0;", "min-width: 0;")
+	}
 	if r.pushEnd {
 		decls = append(decls, "margin-inline-start: auto;")
 	}
@@ -343,7 +356,7 @@ func (r rule) emitsNothing(layer widget.Layer) bool {
 	if len(r.Decls(layer)) > 0 {
 		return false
 	}
-	return !r.hasFlow && !r.fill && !r.fillAndGrow && !r.grow && !r.oneLine && !r.truncate && !r.spanFull && !r.pushEnd && !r.scroll && !r.keepSize && !r.edgeToEdge && !r.hideOverflow && !r.skipOffscreen && !r.hasIcon && !r.controlBox && !r.controlBoxCompact && !r.hitArea && !r.iconCap && !r.iconCapCompact && !r.logoBox && !r.chipBox && !r.buttonBox && !r.visuallyHidden && !r.hasGlyph && !r.hasPadEdge && !r.hasChipSeat && !r.hasPadInline && !r.startContent && !r.textStart && !r.textCenter && !r.shown && !r.hasRotate && !r.hasWave && !r.hasPulse && !r.hasPivot && !r.hasCapped && !r.hasDivider && !r.hasDividerBelow && !r.hasDividerBetween && !r.hasFloatMiddle && !r.hasPicker && !r.hasBlink && !r.hasSlide && !r.hasBreathe && !r.hasFrame && !r.hasExpandOnHover
+	return !r.hasFlow && !r.fill && !r.fillAndGrow && !r.grow && !r.giveWay && !r.smoothScroll && !r.oneLine && !r.truncate && !r.spanFull && !r.pushEnd && !r.scroll && !r.keepSize && !r.edgeToEdge && !r.hideOverflow && !r.skipOffscreen && !r.hasIcon && !r.controlBox && !r.controlBoxCompact && !r.hitArea && !r.iconCap && !r.iconCapCompact && !r.logoBox && !r.chipBox && !r.buttonBox && !r.visuallyHidden && !r.hasGlyph && !r.hasPadEdge && !r.hasChipSeat && !r.hasPadInline && !r.startContent && !r.textStart && !r.textCenter && !r.shown && !r.hasRotate && !r.hasWave && !r.hasPulse && !r.hasPivot && !r.hasCapped && !r.hasDivider && !r.hasDividerBelow && !r.hasDividerBetween && !r.hasFloatMiddle && !r.hasPicker && !r.hasBlink && !r.hasSlide && !r.hasBreathe && !r.hasFrame && !r.hasExpandOnHover
 }
 
 func formatRule(selectors []string, decls []string) string {

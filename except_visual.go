@@ -228,6 +228,32 @@ func ParallaxOnScroll() Option {
 	}
 }
 
+// ScrollClear keeps a jump target the sum of steps below the top of the
+// scrollport when a link or ScrollIntoView brings it there
+// (`scroll-margin-top`) — the room a sticky band (StickyGlass) covers, so a
+// section reached from the menu shows its title instead of sliding it under
+// the band. Put it on the targets (each section of a page), not on the band.
+// A band taller than the largest step is the sum of two:
+//
+//	ScrollClear(widgetstyle.Space12, widgetstyle.Space4)
+func ScrollClear(steps ...Space) Option {
+	return func(r *rule) {
+		r.hasScrollClear = len(steps) > 0
+		r.scrollClear = steps
+	}
+}
+
+// SmoothScroll makes the page glide to a jump target instead of cutting to it
+// (`scroll-behavior: smooth` on the document scroller) while the element is on
+// the page, so following a menu link keeps the reader oriented. Only when the
+// reader has not asked for reduced motion. Use it on the root of a public page
+// layout, never on app chrome.
+func SmoothScroll() Option {
+	return func(r *rule) {
+		r.smoothScroll = true
+	}
+}
+
 // StickyGlass pins the element to the top of its scroll container
 // (`position: sticky`, z-index --z-sticky) over a translucent page surface that
 // blurs what scrolls under it (--veil-blur). It owns background, colour and

@@ -188,7 +188,7 @@ func autoRotateLayerDecls() []string {
 		"height: 100%;",
 		"object-fit: cover;",
 		"opacity: 0;",
-		fmt.Sprintf("animation: %s %ds infinite;", autoRotateKeyframesName, autoRotateCycleSeconds),
+		fmt.Sprintf("animation: %s %ds linear infinite;", autoRotateKeyframesName, autoRotateCycleSeconds),
 	}
 }
 
@@ -211,12 +211,15 @@ func autoRotateDelayDecls(slot int) []string {
 // on its own staggered clock: fully visible for its entire 1/6 slot (0..16.67%),
 // then lifted above the incoming next slide to fade out smoothly over 1s
 // (16.67%..20%) so the banner never dips to a blank background between slides.
+// While it shows, the photo zooms slowly (scale 1 to 1.1, linear, never
+// transform) and rests back at its own size once hidden, for its next turn.
 func autoRotateKeyframesCSS() string {
 	return "@keyframes " + autoRotateKeyframesName + " {\n" +
-		"  0%, 16.66% { opacity: 1; " + autoRotateActiveStack + " }\n" +
-		"  16.67% { opacity: 1; " + autoRotateFadeOutStack + " }\n" +
-		"  20% { opacity: 0; " + autoRotateFadeOutStack + " }\n" +
-		"  20.01%, 100% { opacity: 0; " + autoRotateIdleStack + " }\n" +
+		"  0% { opacity: 1; scale: 1; " + autoRotateActiveStack + " }\n" +
+		"  16.66% { opacity: 1; scale: 1.08; " + autoRotateActiveStack + " }\n" +
+		"  16.67% { opacity: 1; scale: 1.08; " + autoRotateFadeOutStack + " }\n" +
+		"  20% { opacity: 0; scale: 1.1; " + autoRotateFadeOutStack + " }\n" +
+		"  20.01%, 100% { opacity: 0; scale: 1; " + autoRotateIdleStack + " }\n" +
 		"}\n\n"
 }
 

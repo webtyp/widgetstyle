@@ -115,12 +115,16 @@ type rule struct {
 	hasSurfaceMotion bool
 	hasLift          bool
 	hasZoom          bool
-	hasAppear        bool // AppearOnScroll: fades and rises in as it enters the scrollport
-	hasParallax      bool // ParallaxOnScroll: drifts slower than the page while its box leaves the top
-	stickyGlass      bool // StickyGlass: pinned to the top of the scrollport over a translucent blurred surface
+	hasAppear        bool    // AppearOnScroll: fades and rises in as it enters the scrollport
+	hasParallax      bool    // ParallaxOnScroll: drifts slower than the page while its box leaves the top
+	stickyGlass      bool    // StickyGlass: pinned to the top of the scrollport over a translucent blurred surface
+	giveWay          bool    // GiveWay: grows from no width, so its text wraps before siblings do
+	hasScrollClear   bool    // ScrollClear: lands that far below the top of the scrollport when scrolled to
+	scrollClear      []Space // ScrollClear's distance
+	smoothScroll     bool    // SmoothScroll: the page's scroller glides to jump targets while the element is on it
 	hasFlyout        bool
-	flyoutSide Side
-	flyoutOver bool // Overlap: the flyout starts at the top of its anchor, covering it, instead of under it
+	flyoutSide       Side
+	flyoutOver       bool // Overlap: the flyout starts at the top of its anchor, covering it, instead of under it
 
 	hasDivider        bool
 	dividerSide       Side

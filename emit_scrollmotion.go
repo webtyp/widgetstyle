@@ -15,22 +15,24 @@ const (
 	parallaxKeyframesName = "tw-parallax"
 )
 
-// appearOnScrollDecls: `translate`, not `transform`, so a Lift()/Zoom() cue on
-// the same element composes with it instead of being frozen by `fill: both`.
-// The range ends at cover 25%: the block has fully arrived while still in the
-// lower part of the screen, never half-faded where the reader is looking.
+// appearOnScrollDecls: `translate` and `scale`, not `transform`, so a
+// Lift()/Zoom() cue on the same element composes with it instead of being
+// frozen by `fill: both`. Eased out, so the block decelerates into place
+// instead of tracking the wheel linearly. The range ends at cover 30%: the
+// block has fully arrived while still in the lower part of the screen, never
+// half-faded where the reader is looking.
 func appearOnScrollDecls() []string {
 	return []string{
-		"animation: " + appearKeyframesName + " linear both;",
+		"animation: " + appearKeyframesName + " " + css.EaseOut.Var() + " both;",
 		"animation-timeline: view();",
-		"animation-range: entry 0% cover 25%;",
+		"animation-range: entry 0% cover 30%;",
 	}
 }
 
 func appearKeyframesCSS() string {
 	return "@keyframes " + appearKeyframesName + " {\n" +
-		"  from { opacity: 0; translate: 0 " + css.Space6.Var() + "; }\n" +
-		"  to { opacity: 1; translate: none; }\n" +
+		"  from { opacity: 0; translate: 0 " + css.Space8.Var() + "; scale: 0.96; }\n" +
+		"  to { opacity: 1; translate: none; scale: none; }\n" +
 		"}\n\n"
 }
 
@@ -74,7 +76,7 @@ func (s *Sheet) parallaxTimelineCSS() string {
 func parallaxKeyframesCSS() string {
 	return "@keyframes " + parallaxKeyframesName + " {\n" +
 		"  from { translate: none; }\n" +
-		"  to { translate: 0 20%; }\n" +
+		"  to { translate: 0 40%; }\n" +
 		"}\n\n"
 }
 
@@ -110,4 +112,23 @@ func (s *Sheet) usedScrollMotion() (appear, parallax bool) {
 		check(r)
 	}
 	return appear, parallax
+}
+
+// smoothScrollCSS: the document scroller glides while an element marked
+// SmoothScroll is on the page — :root:has(), since the scroller is the root
+// element, which no widget selector reaches. Only without reduced motion.
+func (s *Sheet) smoothScrollCSS() string {
+	var sels []string
+	if s.rootRule.smoothScroll {
+		sels = append(sels, ":root:has("+selectorOf(s.widget.WidgetName(), "")+")")
+	}
+	for _, p := range s.sortedParts() {
+		if s.partRules[p].smoothScroll {
+			sels = append(sels, ":root:has("+selectorOf(s.widget.WidgetName(), p)+")")
+		}
+	}
+	if len(sels) == 0 {
+		return ""
+	}
+	return "@media (prefers-reduced-motion: no-preference) {\n" + formatRule(sels, []string{"scroll-behavior: smooth;"}) + "}\n\n"
 }

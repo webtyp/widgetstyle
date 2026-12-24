@@ -126,7 +126,7 @@ func TestAutoRotateOverlapsCrossfadeWithoutBlankGap(t *testing.T) {
 
 	for _, want := range []string{
 		"isolation: isolate;",
-		"0%, 16.66% { opacity: 1;",
+		"16.66% { opacity: 1;",
 		"16.67% { opacity: 1;",
 		"20% { opacity: 0;",
 	} {

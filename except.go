@@ -62,6 +62,16 @@ func Grow() Option {
 	}
 }
 
+// GiveWay takes the free space of a Row like Grow(), but starts from no width
+// at all (`flex: 1 1 0`), so in a wrapping Row it is the part whose text wraps
+// first instead of pushing its siblings onto the next line — a long brand name
+// beside a menu button on a phone.
+func GiveWay() Option {
+	return func(r *rule) {
+		r.giveWay = true
+	}
+}
+
 // OneLine keeps a Row's children on a single line: it never wraps. The part
 // that should give way takes Grow() (it shrinks, and its text truncates), so a
 // header with a fixed icon and a text column reads as one line at any width.
