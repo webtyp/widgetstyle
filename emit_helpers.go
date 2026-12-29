@@ -166,18 +166,27 @@ func floatingPadDecls() []string {
 	}
 }
 
-// floatingPadDeclsWithGutter is floatingPadDecls with ScrollGutter's ambient
-// gutter folded into the SAME calc as the FloatingChrome reservation, so a
-// later layer can never plainly override one without the other — see
-// ScrollGutter's doc for why that distinction matters. Kept as its own
-// function (not a parameter on floatingPadDecls) so the no-gutter path — the
-// overwhelming majority of Scroll() call sites — keeps emitting the exact
-// byte-identical decls it always has.
-func floatingPadDeclsWithGutter(g Space) []string {
-	gutter := spaceLen(g)
+// scrollPadDecls is what a Scroll() region reserves on its block edges: the FloatingChrome strip, its own ScrollGutter
+// and the seat of a chip that hangs from its last (or first) child (ChipSeat), all in ONE calc. A later layer can then
+// never override one without the others — see ScrollGutter's doc for why that distinction matters. A region with
+// neither gutter nor seat keeps the plain floatingPadDecls.
+func scrollPadDecls(r rule) []string {
+	if !r.hasScrollGutter && !r.hasChipSeat {
+		return floatingPadDecls()
+	}
+	reserve := func(edge Edge, floating string) string {
+		sum := "var(" + floating + ", 0px)"
+		if r.hasScrollGutter {
+			sum += " + " + spaceLen(r.scrollGutter)
+		}
+		if r.hasChipSeat && r.chipSeatEdge == edge {
+			sum += " + 0.5 * " + css.ChipHeight.Var()
+		}
+		return "calc(" + sum + ");"
+	}
 	return []string{
-		"padding-block-start: calc(var(" + floatingTopVar + ", 0px) + " + gutter + ");",
-		"padding-block-end: calc(var(" + floatingBottomVar + ", 0px) + " + gutter + ");",
+		"padding-block-start: " + reserve(EdgeTop, floatingTopVar),
+		"padding-block-end: " + reserve(EdgeBottom, floatingBottomVar),
 	}
 }
 

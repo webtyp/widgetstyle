@@ -89,12 +89,20 @@ A surface resolves background, text, border and **radius** together. It does
 | `Inverse` | `--color-on-surface` | `--color-background` | — | none |
 | `Warning` | `--color-warning` | `--color-on-warning` | — | `RadiusSm` |
 | `Notice` | `--color-on-warning` | `--color-warning` | — | `RadiusSm` |
+| `Editing` | `--color-editing` | `--color-on-editing` | — | `RadiusSm` |
+| `EditingOutline` | — (repaints nothing) | — | inset `3px` ring in `--color-editing` | none |
 
 `AccentOutline` is the *passing* state (hover, focus) of a part that must keep its own fill and label: a ring and
 nothing else, drawn inset so it takes no layout space and is never clipped by an `overflow` ancestor. The fill
 (`Accent`) is the confirmed state. `Inverse` is the page turned inside out — body ink as the fill, the page colour
 as the text, in both themes — for a message floating over any background (a toast); no brand colour reads on a
 primary header, on white and on a dark theme alike.
+
+`Editing` and `EditingOutline` mark the piece being edited inside content that has a theme of its own (a public site in
+its editor). They do not follow `--color-accent`, which `css.ThemeWithin` sets to that content's accent. A box covered by
+its own content hides its ring, so draw the outline on a `Backdrop(Parent)` + `PassThrough()` part placed after it.
+
+`Swatch` fills a square with a colour that is data: the `--tone-color` bound to the element, see-through while it holds none.
 
 Every surface also emits `-webkit-text-fill-color` with its text colour so inherited fills (such as an active nav item) never override nested surfaces.
 
@@ -261,6 +269,7 @@ func DockedClear(s Space) Option
 func EdgeStrip(scope Scope, side Side) Option
 func Meter(thickness Space) Option
 func OnEdge(edge Edge, side Side, block Space, inline Space) Option
+func ChipSeat(edge Edge) Option
 func FloatingChrome(edge Edge, size IconSize, gap Space) Option
 func Flyout(side Side) Option
 func Scroll() Option
@@ -314,6 +323,7 @@ func FloatMiddle(side Side, gap Space) Option
 | `DockedClear(space)` | adds `space` to `Docked`'s **block-axis** distance only (`inset-block-{start\|end}: calc(<gap> + <space>)`; the inline gap is untouched) — the room to keep clear of chrome along that edge, e.g. a toast docked below an app bar. A `SpaceNone` term inside that `calc()` (and inside `FloatingChrome`'s and `ScrollGutter`'s) is emitted as `0px`: a bare `0` there is a `<number>` and invalidates the sum. Requires `Docked` on the same part |
 | `Picker()` | for a part that is only ever a `<select>` (the widget carries `PartSelect` besides `PartInput`): inside `@supports (appearance: base-select)` — `appearance: base-select` on the control and its `::picker(select)`, the list on the page colour with an outline border and `RadiusMd`, each `option` padded, hover/focus as an inset 1px accent ring (no fill), `option:checked` filled with `--color-accent` / `--color-on-accent`, the checkmark hidden. Where `base-select` is unsupported nothing applies and the native list stays (Chrome/Edge ≥ 135 style it) |
 | `OnEdge(edge, side, block, inline)` | `position:absolute; margin:0; inset-block-{start\|end}:<block>; inset-inline-{start\|end}:<inline>; margin-block-{start\|end}:calc(-0.5 * var(--chip-height,1.25rem)); z-index:1` — the straddle is half the shared `--chip-height` token, never a `transform` (transforms are invisible to `scrollHeight` by spec, so no ancestor could reserve the space the chip really occupies, and they create an implicit stacking context); `z-index:1` orders the chip against its own siblings without claiming the overlay layer. Like every positioned part, it is a containing block for a `Flyout()` descendant |
+| `ChipSeat(edge)` | `padding-block-{start\|end}: calc(0.5 * var(--chip-height,1.25rem))` — the room half an `OnEdge` chip needs on that edge. On a `Scroll()` region it is a term of the same `calc()` as `--floating-<edge>` and `ScrollGutter` |
 | `FloatingChrome(edge, size, gap)` | declares the strip this element occupies along its edge as an inherited custom property — `--floating-{top\|bottom}:calc(<size> + 2 * <gap>)` — consumed by every `Scroll()` descendant via `var(--floating-{top\|bottom},0px)`. The seam between a floating action button and the scroll container behind it: the reservation crosses widget boundaries because the property is inherited, and no declaration without `FloatingChrome` (the `0px` default applies everywhere). `size` is an `IconSize`, not a `Size`: floating chrome pinned to a screen edge is by construction a small icon-only control (a FAB, a hamburger); a `Size`'s percentages would resolve against the scroll region's own inline size and `max-content` is not a `<length>` at all |
 | `Anchor()` | `position:relative` — makes the element a positioning reference. The containing block of a `Flyout()` is the nearest **positioned** ancestor, so this only becomes the reference if nothing positioned sits between the two; `Validate()` rejects the interposition (see `Within()`) |
 | `Flyout(side)` | `position:absolute; inset-block-start:100%; inset-inline-{start\|end}:0; z-index:var(<Kind layer>)` — the `100%` resolves against the nearest positioned ancestor; a positioned part between the element and its `Anchor()` steals the containing block, which the sheet detects through the declared part tree (`Within()`); a `Scroll()` part anywhere on the declared chain clips the panel, which the sheet also rejects (`Within()`) |

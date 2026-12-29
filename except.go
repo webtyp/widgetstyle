@@ -260,6 +260,24 @@ func InputBox() Option {
 	}
 }
 
+// GrowsWithText makes a text area as tall as the text in it, never shorter
+// than three lines, so the person reads all they are editing without an inner
+// scrollbar (`field-sizing: content`). A browser without it keeps the rows the
+// element declares and scrolls inside, as before. Put it beside InputBox: the
+// three lines take the place of the one-line control height.
+func GrowsWithText() Option {
+	return func(r *rule) { r.growsWithText = true }
+}
+
+// Swatch shows a colour that is data (a brand colour, a palette row), not a token of the theme: a square filled with
+// the --tone-color bound to the element (dom's BindStyleProp), see-through while it holds none. Put it beside InputBox,
+// which gives the height and the outline.
+//
+//	Part(widget.PartSwatch, widgetstyle.InputBox(), widgetstyle.Swatch())
+func Swatch() Option {
+	return func(r *rule) { r.swatch = true }
+}
+
 // Button is the one recipe for a button: the shared control height, inline
 // padding for its label, and a box that neither stretches to its container nor
 // shrinks under pressure. s paints it — Primary, Secondary, Danger, Subtle —

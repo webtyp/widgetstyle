@@ -86,6 +86,16 @@ func TestStateSurfaceRepaintsBorderAsRing(t *testing.T) {
 	if strings.Contains(outline, "background") || strings.Contains(outline, "color:") {
 		t.Errorf("AccentOutline must not repaint the part, got:\n%s", outline)
 	}
+
+	// EditingOutline frames a piece of content that has its own theme: its colour is the editor's, never the accent
+	// that theme sets.
+	s = widgetstyle.For(w).
+		Part("x", widgetstyle.PassThrough()).
+		Cue(widget.Hover, "x", widgetstyle.As(widgetstyle.EditingOutline)).
+		Stylesheet().String()
+	if !strings.Contains(s, "inset 0 0 0 3px var(--color-editing") || strings.Contains(s, "--color-accent") {
+		t.Errorf("EditingOutline must draw a wide inset ring in the editing colour, got:\n%s", s)
+	}
 }
 
 func TestStateRingComposesWithElevation(t *testing.T) {

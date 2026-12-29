@@ -111,7 +111,11 @@ func (r rule) placementDecls(layer widget.Layer) []string {
 
 	if r.controlBox {
 		decls = append(decls, "min-height: "+css.ControlHeight.Var()+";")
-		decls = append(decls, "min-width: "+css.ControlWidth.Var()+";")
+		if r.swatch { // square: as wide as it is tall
+			decls = append(decls, "min-width: "+css.ControlHeight.Var()+";")
+		} else {
+			decls = append(decls, "min-width: "+css.ControlWidth.Var()+";")
+		}
 	}
 
 	if r.hitArea {
@@ -386,4 +390,9 @@ func (r rule) placementDecls(layer widget.Layer) []string {
 	// hidden or the reveal contract silently dies. Same reason r.hidden sits
 	// last of all.
 	return decls
+}
+
+// growsWithTextDecls: the minimum counts the block padding the box includes; lh is the element's own line height.
+func growsWithTextDecls() []string {
+	return []string{"field-sizing: content;", "min-height: calc(3lh + 2 * " + css.Space2.Var() + ");"}
 }

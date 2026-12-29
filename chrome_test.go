@@ -48,6 +48,22 @@ func TestFloatingChromeReservesScrollEndSpace(t *testing.T) {
 	}
 }
 
+// The tag of the last row hangs half its height below it. A list that fitted whole overflowed by those few pixels and
+// showed a scrollbar of its own inside the panel that already scrolls.
+func TestChipSeatOnAScrollRegionAddsToItsGutterAndItsFloatingStrip(t *testing.T) {
+	s := widgetstyle.For(testWidget{name: "fab", kind: widget.Region}).
+		Part("list", widgetstyle.Scroll(), widgetstyle.ScrollGutter(widgetstyle.Space1), widgetstyle.ChipSeat(widgetstyle.EdgeBottom)).
+		Stylesheet().String()
+
+	want := "padding-block-end: calc(var(--floating-bottom, 0px) + " + css.Space1.Var() + " + 0.5 * " + css.ChipHeight.Var() + ");"
+	if !strings.Contains(s, want) {
+		t.Errorf("expected %q, got:\n%s", want, s)
+	}
+	if strings.Contains(s, "padding-block-end: calc(0.5 * ") {
+		t.Errorf("the seat alone would erase the gutter and the floating strip, got:\n%s", s)
+	}
+}
+
 func TestScrollGutterAddsToTheFloatingReservationWithoutReplacingIt(t *testing.T) {
 	// ScrollGutter exists so a consumer (webtyp/components/listgap) can give
 	// a Scroll() region its own ambient top/bottom gutter WITHOUT the plain

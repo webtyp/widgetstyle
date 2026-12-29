@@ -198,6 +198,10 @@ func OnEdge(edge Edge, side Side, block Space, inline Space) Option {
 // an OnEdge chip on a child straddles into. Pair it with OnEdge(EdgeTop) on the
 // chip: the chip seats flush against this container's padding box and its
 // centre lands exactly on the content's top line, fully inside the container.
+//
+// On a Scroll() region it adds to ScrollGutter and to a FloatingChrome strip. A list whose rows wear an
+// OnEdge(EdgeBottom) tag needs ChipSeat(EdgeBottom): the tag of the last row hangs below it, and without the seat a
+// list that fits whole still shows a scrollbar for those few pixels.
 func ChipSeat(e Edge) Option {
 	return func(r *rule) {
 		r.hasChipSeat = true

@@ -12,7 +12,7 @@ import (
 // property: the state would paint nothing.
 func TestEveryFamilyHasDeclaredStates(t *testing.T) {
 	root := css.RootCSS().String()
-	for s := Page; s <= Paper; s++ {
+	for s := Page; s <= EditingOutline; s++ {
 		base := familyBase(s)
 		if base.Name == "" {
 			continue

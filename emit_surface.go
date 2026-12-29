@@ -114,17 +114,17 @@ func boxShadowDecls(r rule, t triplet) []string {
 			// A bare var() with its hex fallback is safe on every engine: a
 			// legacy browser cannot compute --color-outline's light-dark()
 			// :root value, so the fallback applies.
-			return []string{"box-shadow: " + ringShadow(t.borderVar, t.inset) + ", " + elevationVar(r.raise) + ";"}
+			return []string{"box-shadow: " + ringShadow(t.borderVar, t) + ", " + elevationVar(r.raise) + ";"}
 		}
 		if t.borderStatic != "" {
 			// Static ring first, enhanced ring second — the same double
 			// declaration every other themed color uses.
 			return []string{
-				"box-shadow: " + ringShadow(t.borderStatic, t.inset) + ";",
-				"box-shadow: " + ringShadow(t.border, t.inset) + ";",
+				"box-shadow: " + ringShadow(t.borderStatic, t) + ";",
+				"box-shadow: " + ringShadow(t.border, t) + ";",
 			}
 		}
-		return []string{"box-shadow: " + ringShadow(t.border, t.inset) + ";"}
+		return []string{"box-shadow: " + ringShadow(t.border, t) + ";"}
 	}
 	if r.hasRaise {
 		return []string{"box-shadow: " + elevationVar(r.raise) + ";"}
@@ -134,10 +134,14 @@ func boxShadowDecls(r rule, t triplet) []string {
 
 // ringShadow turns a border value ("1px solid <color>") into the shadow ring
 // a state border paints with: 0 0 0 1px <color>, or the same ring inside the
-// box when inset.
-func ringShadow(border string, inset bool) string {
-	ring := "0 0 0 1px " + strings.TrimPrefix(border, borderStyle)
-	if inset {
+// box when inset, 3px when wideRing.
+func ringShadow(border string, t triplet) string {
+	width := "1px "
+	if t.wideRing {
+		width = "3px "
+	}
+	ring := "0 0 0 " + width + strings.TrimPrefix(border, borderStyle)
+	if t.inset {
 		return "inset " + ring
 	}
 	return ring

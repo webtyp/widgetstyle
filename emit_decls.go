@@ -86,7 +86,7 @@ func (r rule) Decls(layer widget.Layer) []string {
 			decls = append(decls, "padding-block-end: "+spaceVar(r.padEdgeSpace)+";")
 		}
 	}
-	if r.hasChipSeat {
+	if r.hasChipSeat && !r.scroll { // a scroll region folds it into its reservation: scrollPadDecls
 		if r.chipSeatEdge == EdgeTop {
 			decls = append(decls, "padding-block-start: calc(0.5 * "+css.ChipHeight.Var()+");")
 		} else {
@@ -159,6 +159,12 @@ func (r rule) Decls(layer widget.Layer) []string {
 	}
 	if r.hasParallax {
 		decls = append(decls, parallaxOnScrollDecls()...)
+	}
+	if r.growsWithText {
+		decls = append(decls, growsWithTextDecls()...)
+	}
+	if r.swatch {
+		decls = append(decls, "aspect-ratio: 1;", "background-color: "+css.ToneColor.Var()+";")
 	}
 	if r.hasScrollClear {
 		clear := spaceLen(r.scrollClear[0])
@@ -272,12 +278,8 @@ func primitiveDecls(r rule) []string {
 		decls = append(decls, "overflow-y: auto;")
 		// Every scroll region reserves the strip a FloatingChrome ancestor
 		// declares it occupies — 0px when nobody declares one. ScrollGutter
-		// folds its own ambient gutter into that same reservation.
-		if r.hasScrollGutter {
-			decls = append(decls, floatingPadDeclsWithGutter(r.scrollGutter)...)
-		} else {
-			decls = append(decls, floatingPadDecls()...)
-		}
+		// and ChipSeat fold theirs into that same reservation.
+		decls = append(decls, scrollPadDecls(r)...)
 	}
 	if r.grow {
 		decls = append(decls, "flex-grow: 1;", "min-width: 0;")
@@ -356,7 +358,7 @@ func (r rule) emitsNothing(layer widget.Layer) bool {
 	if len(r.Decls(layer)) > 0 {
 		return false
 	}
-	return !r.hasFlow && !r.fill && !r.fillAndGrow && !r.grow && !r.giveWay && !r.smoothScroll && !r.oneLine && !r.truncate && !r.spanFull && !r.pushEnd && !r.scroll && !r.keepSize && !r.edgeToEdge && !r.hideOverflow && !r.skipOffscreen && !r.hasIcon && !r.controlBox && !r.controlBoxCompact && !r.hitArea && !r.iconCap && !r.iconCapCompact && !r.logoBox && !r.chipBox && !r.buttonBox && !r.visuallyHidden && !r.hasGlyph && !r.hasPadEdge && !r.hasChipSeat && !r.hasPadInline && !r.startContent && !r.textStart && !r.textCenter && !r.shown && !r.hasRotate && !r.hasWave && !r.hasPulse && !r.hasPivot && !r.hasCapped && !r.hasDivider && !r.hasDividerBelow && !r.hasDividerBetween && !r.hasFloatMiddle && !r.hasPicker && !r.hasBlink && !r.hasSlide && !r.hasBreathe && !r.hasFrame && !r.hasExpandOnHover
+	return !r.hasFlow && !r.fill && !r.fillAndGrow && !r.grow && !r.giveWay && !r.smoothScroll && !r.oneLine && !r.truncate && !r.spanFull && !r.pushEnd && !r.scroll && !r.keepSize && !r.edgeToEdge && !r.hideOverflow && !r.skipOffscreen && !r.hasIcon && !r.controlBox && !r.controlBoxCompact && !r.growsWithText && !r.swatch && !r.hitArea && !r.iconCap && !r.iconCapCompact && !r.logoBox && !r.chipBox && !r.buttonBox && !r.visuallyHidden && !r.hasGlyph && !r.hasPadEdge && !r.hasChipSeat && !r.hasPadInline && !r.startContent && !r.textStart && !r.textCenter && !r.shown && !r.hasRotate && !r.hasWave && !r.hasPulse && !r.hasPivot && !r.hasCapped && !r.hasDivider && !r.hasDividerBelow && !r.hasDividerBetween && !r.hasFloatMiddle && !r.hasPicker && !r.hasBlink && !r.hasSlide && !r.hasBreathe && !r.hasFrame && !r.hasExpandOnHover
 }
 
 func formatRule(selectors []string, decls []string) string {

@@ -28,8 +28,8 @@ func (s *Sheet) emitPrimitives(sb *fmt.Conv, parts []widget.Part) (autoRotateSel
 	var dividerStartSel, dividerEndSel, dividerBelowSel, dividerBetweenSel []string
 
 	type scrollGutterInfo struct {
-		sel    string
-		gutter Space
+		sel string
+		pad []string
 	}
 	var scrollGutterInfos []scrollGutterInfo
 
@@ -99,8 +99,8 @@ func (s *Sheet) emitPrimitives(sb *fmt.Conv, parts []widget.Part) (autoRotateSel
 			// Every scroll region fades the edge that still has content beyond it: the one way a list says
 			// «there is more» (no fade at the very top or bottom, none when nothing overflows).
 			scrollCueSel = append(scrollCueSel, sel)
-			if r.hasScrollGutter {
-				scrollGutterInfos = append(scrollGutterInfos, scrollGutterInfo{sel: sel, gutter: r.scrollGutter})
+			if r.hasScrollGutter || r.hasChipSeat {
+				scrollGutterInfos = append(scrollGutterInfos, scrollGutterInfo{sel: sel, pad: scrollPadDecls(r)})
 			} else {
 				scrollSel = append(scrollSel, sel)
 			}
@@ -339,7 +339,7 @@ func (s *Sheet) emitPrimitives(sb *fmt.Conv, parts []widget.Part) (autoRotateSel
 			"height: 100%;",
 			"min-height: 0;",
 			"flex-grow: 1;",
-		}, floatingPadDeclsWithGutter(gi.gutter)...))
+		}, gi.pad...))
 	}
 	emitPrimitive(scrollCueSel, scrollCueDecls())
 	emitPrimitive(keepSizeSel, []string{

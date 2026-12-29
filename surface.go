@@ -37,6 +37,12 @@ const (
 	// Paper is a printed sheet seen on screen: white with dark text whatever the theme (it is what comes out of the
 	// printer) and no border — not even the one a browser draws around an <iframe>. Pair it with Raise.
 	Paper
+	// Editing marks the control of the piece being edited inside content that has a theme of its own (the pencil of a
+	// public site's section): css.ColorEditing, which that theme does not change.
+	Editing
+	// EditingOutline is the frame of that piece: a 3px ring inside the box that repaints nothing. A box covered by its
+	// content (a photo) hides its own ring: put it on a Backdrop(Parent)+PassThrough part drawn after the content.
+	EditingOutline
 )
 
 func (s Surface) String() string {
@@ -89,6 +95,10 @@ func (s Surface) String() string {
 		return "Desk"
 	case Paper:
 		return "Paper"
+	case Editing:
+		return "Editing"
+	case EditingOutline:
+		return "EditingOutline"
 	default:
 		return "Unknown"
 	}
@@ -129,10 +139,13 @@ type triplet struct {
 	noBorder bool
 
 	// inset paints a state border's shadow ring INSIDE the box instead of
-	// outside it (see ringShadow). Set only by AccentOutline, whose ring sits
+	// outside it (see ringShadow). Set by AccentOutline and EditingOutline, whose ring sits
 	// on top of whatever the part already shows and must not be clipped by a
 	// scrolling or overflow-hidden ancestor.
 	inset bool
+
+	// wideRing draws the state ring 3px wide instead of 1px, to be seen over a photo (EditingOutline).
+	wideRing bool
 }
 
 // resolve translates a Surface to its corresponding triplet of styles.
@@ -231,6 +244,18 @@ func (s Surface) resolve() triplet {
 			bg: css.ColorSuccess.EnhancedVar(), text: css.ColorOnSuccess.EnhancedVar(),
 			bgStatic: css.ColorSuccess.LightValue(), textStatic: css.ColorOnSuccess.LightValue(),
 		}
+	case Editing:
+		return triplet{
+			bg: css.ColorEditing.EnhancedVar(), text: css.ColorOnEditing.EnhancedVar(),
+			bgStatic: css.ColorEditing.LightValue(), textStatic: css.ColorOnEditing.LightValue(),
+		}
+	case EditingOutline:
+		return triplet{
+			border: borderStyle + css.ColorEditing.EnhancedVar(), borderStatic: borderStyle + css.ColorEditing.LightValue(),
+			borderVar: borderStyle + css.ColorEditing.Var(),
+			inset:     true,
+			wideRing:  true,
+		}
 	case Warning:
 		return triplet{
 			bg: css.ColorWarning.EnhancedVar(), text: css.ColorOnWarning.EnhancedVar(),
@@ -316,7 +341,7 @@ func (r rule) resolvedRadius() Radius {
 // defaultRadius returns the default radius associated with a Surface.
 func (s Surface) defaultRadius() Radius {
 	switch s {
-	case Page, Subtle, Bare, AccentOutline:
+	case Page, Subtle, Bare, AccentOutline, EditingOutline:
 		return RadiusNone
 	case Panel, Field:
 		return RadiusMd
