@@ -234,7 +234,7 @@ const (
 
 // scrollCueDecls masks the scroll region with a fade at each edge whose width
 // the animation drives. The var() fallbacks are 0px, so where the animation is
-// unsupported the mask is fully opaque.
+// unsupported (scrollCueKeyframesCSS) the mask is fully opaque.
 func scrollCueDecls() []string {
 	mask := "linear-gradient(to bottom, transparent 0, black var(" + scrollCueStart + ", 0px), " +
 		"black calc(100% - var(" + scrollCueEnd + ", 0px)), transparent 100%)"
@@ -270,14 +270,18 @@ func scrollRowPeekDecl(n int) string {
 // scrollCueKeyframesCSS: no fade above at the top, none below at the bottom,
 // full fade at both ends of the range in between. The 4% / 96% breakpoints let
 // the fade ramp in over the first few pixels instead of popping.
+//
+// The keyframes exist only where a scroll can drive them: without animation-timeline (Chrome before 115) the
+// animation runs as a finished one and `both` held its last keyframe, a fixed fade over the top of every list. With no
+// keyframes there is no animation and the masks keep their 0px, fully opaque.
 func scrollCueKeyframesCSS() string {
 	return "@property " + scrollCueStart + " { syntax: \"<length>\"; inherits: false; initial-value: 0px; }\n" +
 		"@property " + scrollCueEnd + " { syntax: \"<length>\"; inherits: false; initial-value: 0px; }\n" +
-		"@keyframes tw-scroll-cue {\n" +
+		"@supports (animation-timeline: scroll()) {\n@keyframes tw-scroll-cue {\n" +
 		"  0% { " + scrollCueStart + ": 0px; " + scrollCueEnd + ": " + scrollCueSize + "; }\n" +
 		"  4%, 96% { " + scrollCueStart + ": " + scrollCueSize + "; " + scrollCueEnd + ": " + scrollCueSize + "; }\n" +
 		"  100% { " + scrollCueStart + ": " + scrollCueSize + "; " + scrollCueEnd + ": 0px; }\n" +
-		"}\n\n"
+		"}\n}\n\n"
 }
 
 func waveKeyframesCSS() string {

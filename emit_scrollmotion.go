@@ -8,7 +8,7 @@ import "webtyp.com/css"
 //
 // Fallback without `animation-timeline` support: the shorthand resets
 // animation-duration to 0s and `both` holds the last keyframe, so the element
-// shows in its final, resting state — the same trick scrollCueDecls relies on.
+// shows in its final, resting state.
 
 const (
 	appearKeyframesName   = "tw-appear"

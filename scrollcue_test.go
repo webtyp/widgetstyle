@@ -35,3 +35,13 @@ func TestScroll_AlwaysFadesTheEdgeWithHiddenContentAndShipsTheAnimationOnce(t *t
 		t.Errorf("a part that does not scroll has no fade, got:\n%s", still)
 	}
 }
+
+// A browser without animation-timeline ends the animation at once and holds its last keyframe: every list kept a fixed
+// fade over its first row. The keyframes exist only where a scroll can drive them.
+func TestScroll_NoFadeWhereTheScrollCannotDriveIt(t *testing.T) {
+	s := widgetstyle.For(testWidget{name: "rail", kind: widget.Region}).Part("a", widgetstyle.Scroll()).Stylesheet().String()
+	guard, frames := strings.Index(s, "@supports (animation-timeline: scroll())"), strings.Index(s, "@keyframes tw-scroll-cue")
+	if guard < 0 || frames < guard {
+		t.Errorf("the keyframes must sit inside @supports (animation-timeline: scroll()), got:\n%s", s)
+	}
+}
